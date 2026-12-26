@@ -9,6 +9,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
+import calc  # noqa: E402
 import pages  # noqa: E402
 import people  # noqa: E402
 
@@ -36,13 +37,14 @@ def href(name):
     return './' if name == 'index' else name + '.html'
 
 
-def layout(name, title, body, cls=''):
+def layout(name, title, body, cls='', scripts=()):
     items = ''.join(
         f'<a href="{href(n)}"{" aria-current=\"page\"" if n == name else ""}>{label}</a>' for n, label in MENU)
     items += '<a href="slides/">The slideshow</a>'
     foot = ' · '.join(f'<a href="{href(n)}">{label}</a>' for n, label in MENU if n != name)
     back = '' if name == 'index' else '<a class="back" href="./">← Home</a>\n'
     page_id = 'home' if name == 'index' else name
+    more = ''.join(f'\n<script src="{src}" defer></script>' for src in scripts)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -71,7 +73,7 @@ def layout(name, title, body, cls=''):
   <a href="who.html">Who to ask</a>. Dollar figures are estimates from December 2026.</p>
   <p class="flinks">{foot} · <a href="slides/">The slideshow</a></p>
 </footer>
-<script src="assets/hub.js" defer></script>
+<script src="assets/hub.js" defer></script>{more}
 </body>
 </html>
 """
@@ -160,12 +162,15 @@ SHARED = {
     'guide': ('The whole guide', pages.GUIDE),
     'timeline': ('The timeline', pages.TIMELINE),
     'agent': ('Pick an agent', pages.AGENT),
-    'agreement': ('The family agreement', pages.AGREEMENT),
+    'agreement': ('The family agreement', pages.AGREEMENT.replace('<!-- calculator -->', calc.CALC_HTML.strip())),
     'money': ('The money', pages.MONEY),
     'who': ('Who to ask', pages.WHO),
     'ask': ('Ask AI', pages.ASK),
     'words': ('Words explained', pages.WORDS),
 }
+
+# Pages that load a script of their own after the shared one.
+EXTRA_JS = {'agreement': ('assets/calc.js',)}
 
 CSS = r"""
 @font-face{font-family:"Anton";src:url(anton.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
@@ -335,7 +340,7 @@ footer{max-width:740px;margin:0 auto;padding:22px 18px 44px;border-top:2px solid
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media print{
   body,body.big{background:#fff;font-size:11.5pt}
-  .menu,.next,.saved,.tools,.copy,.skip,.back,.flinks,.chev,.cont,.askrow,.after,.askbox,.chips{display:none!important}
+  .menu,.next,.saved,.tools,.copy,.skip,.back,.flinks,.chev,.cont,.askrow,.after,.askbox,.chips,.toc{display:none!important}
   .top{border:0;padding:0 0 8pt}
   main,footer{max-width:none;padding-left:0;padding-right:0}
   .person,.next{box-shadow:none}
@@ -551,7 +556,7 @@ JS = r"""(function () {
 """
 
 SW = r"""// Keeps a copy of the pages on the phone so they still open without a signal.
-const C = 'house-v3';
+const C = 'house-v4';
 const FIRST = %s;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FIRST))); });
 self.addEventListener('activate', e => e.waitUntil(
@@ -578,15 +583,17 @@ def write(rel, text):
 
 def main():
     made = []
+    assert 'id="calcbox"' in SHARED['agreement'][1], 'the calculator is missing from the agreement page'
     for name, (title, body) in SHARED.items():
-        made.append(write(name + '.html', layout(name, title, body)))
+        made.append(write(name + '.html', layout(name, title, body, scripts=EXTRA_JS.get(name, ()))))
     for name, p in PEOPLE.items():
         body = person_page(p['heading'], p['lede'], p['steps'], p['rules'])
         made.append(write(name + '.html', layout(name, p['heading'], body, p['cls'])))
-    write('assets/hub.css', CSS.lstrip())
+    write('assets/hub.css', CSS.lstrip() + calc.CALC_CSS.lstrip())
     write('assets/hub.js', JS)
+    write('assets/calc.js', calc.CALC_JS)
     shutil.copyfile(os.path.join(HERE, '..', 'deck', 'font', 'anton.woff2'), os.path.join(ROOT, 'assets', 'anton.woff2'))
-    first = ['./'] + [n + '.html' for n, _ in MENU if n != 'index'] + ['assets/hub.css', 'assets/hub.js', 'assets/anton.woff2']
+    first = ['./'] + [n + '.html' for n, _ in MENU if n != 'index'] + ['assets/hub.css', 'assets/hub.js', 'assets/calc.js', 'assets/anton.woff2']
     write('sw.js', SW % ('[' + ', '.join(repr(x) for x in first) + ']'))
     for p in made:
         print(os.path.relpath(p, ROOT), os.path.getsize(p))

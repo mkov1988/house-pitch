@@ -28,16 +28,133 @@ in a hurry. There are no wrong answers, only unwritten ones.</p>
 <div class="tip"><b>Fill this in on paper, or in a private shared document.</b> I am a public website and I save nothing you type. It is the one thing I am bad at on purpose.
 Then take your answers to the attorney, who turns them into a real signed agreement.</div>
 
-<h2>Who owns it</h2>
+<nav class="toc" aria-label="On this page">
+<a href="#calc">What comes back</a><a href="#own">Who owns it</a><a href="#pays">Who pays what</a><a href="#life">When life changes</a>
+</nav>
+<h2 id="calc">What comes back</h2>
+<p>Rent buys you one month, and then it is gone. A payment on this house buys you the same month, plus a small
+piece of the house. Think of it as a savings account you can live in. A slow one.</p>
+<p>This calculator shows how big that piece is, who owns which piece, and what happens when somebody moves out.
+It starts with the slideshow's numbers. Change anything you like. I save nothing you type.</p>
+
+<div class="calc" id="calcbox">
+<noscript><p><b>This calculator needs JavaScript, and yours is turned off.</b> The short version, at the slideshow's
+numbers: in the first year about $88 a month of Mom's $1,400 pays down the loan, and that part grows every year.</p></noscript>
+
+<div class="cyears">
+  <div class="cyl"><label for="c-years">Years after you move in</label><output id="c-years-out" for="c-years">5 years</output></div>
+  <input type="range" id="c-years" min="1" max="30" step="1" value="5">
+</div>
+<div class="cjump" role="group" aria-label="Jump to a year">
+  <span>Jump to</span><button type="button" data-year="1" aria-label="1 year">1</button><button type="button" data-year="5" aria-label="5 years">5</button><button type="button" data-year="10" aria-label="10 years">10</button><button type="button" data-year="20" aria-label="20 years">20</button><button type="button" data-year="30" aria-label="30 years">30</button>
+</div>
+
+<details class="cnums">
+<summary>Change the numbers<span>Who pays what, the interest rate, the price</span></summary>
+<div class="cgrid">
+  <label>Mom pays, per month<span class="cin">$<input type="text" id="c-mom" inputmode="numeric" autocomplete="off" value="1,400"></span></label>
+  <label>Brother pays, per month<span class="cin">$<input type="text" id="c-bro" inputmode="numeric" autocomplete="off" value="800"></span></label>
+  <label>Sister pays, per month<span class="cin">$<input type="text" id="c-sis" inputmode="numeric" autocomplete="off" value="800"></span></label>
+  <label>Interest rate on the bank loan<span class="cin"><input type="number" id="c-rate" inputmode="decimal" min="0" max="20" step="0.01" value="7.21">%</span></label>
+  <label>Price of the new house<span class="cin">$<input type="text" id="c-price" inputmode="numeric" autocomplete="off" value="508,500"></span></label>
+  <label>Grandma and Grandpa's house money<span class="cin">$<input type="text" id="c-down" inputmode="numeric" autocomplete="off" value="275,900"></span></label>
+  <label>The house gains this much a year<span class="cin"><input type="number" id="c-grow" min="-5" max="10" step="0.5" value="3">%</span></label>
+  <label>Cost of selling a house<span class="cin"><input type="number" id="c-sell" inputmode="decimal" min="0" max="15" step="0.5" value="7">%</span></label>
+</div>
+<p class="aside" id="c-fit"></p>
+<p class="aside"><b>Where these came from.</b> The payments, the price and the house money are the slideshow's.
+The 7.21% is the national average for a 30-year loan in the week of December 24, 2026.
+<a href="https://www.freddiemac.com/pmms">Freddie Mac posts a new one every Thursday.</a>
+The 3% a year is about what Cleveland-area house prices have averaged over the last 30 years, by
+<a href="https://www.fhfa.gov/data/hpi">the federal housing agency's price index</a>. An average is not a promise.
+From 2004 to 2014 those same prices lost about 1.5% a year. Try 0% to see the careful version.</p>
+<p class="aside">Built in, the same as the slideshow: a 30-year loan, property tax and insurance at 2.35% of the
+price a year, and a repair fund of 1% a year.</p>
+<p><button type="button" class="linkbtn" id="c-reset">Start over with the slideshow's numbers</button></p>
+</details>
+<p class="aside cused" id="c-used"></p>
+<div class="warn" id="c-short" hidden></div>
+
+<h3>1. Where one payment goes</h3>
+<fieldset class="who-i"><legend>Whose payment?</legend><div>
+  <label><input type="radio" name="c-who" value="mom" checked> Mom</label>
+  <label><input type="radio" name="c-who" value="bro"> Brother</label>
+  <label><input type="radio" name="c-who" value="sis"> Sister</label>
+</div></fieldset>
+<p id="c-p1-lead"></p>
+<div class="cbars" id="c-p1-rows">
+  <div class="crow own" data-k="prin" tabindex="0"><div class="cl"><span>Pays down the loan <em>the savings part</em></span><b></b></div><div class="ctrack"><i></i></div></div>
+  <div class="crow" data-k="int" tabindex="0"><div class="cl"><span>Interest to the bank</span><b></b></div><div class="ctrack"><i></i></div></div>
+  <div class="crow" data-k="ti" tabindex="0"><div class="cl"><span>Property tax and home insurance</span><b></b></div><div class="ctrack"><i></i></div></div>
+  <div class="crow" data-k="rep" tabindex="0"><div class="cl"><span>Repair fund, for when something breaks</span><b></b></div><div class="ctrack"><i></i></div></div>
+  <div class="crow" data-k="extra" tabindex="0" hidden><div class="cl"><span>Left over, into the house account</span><b></b></div><div class="ctrack"><i></i></div></div>
+</div>
+<p class="aside">The savings part starts small, because the bank collects its interest first. It grows every year.
+Slide the years and watch the top bar.</p>
+<p class="chead" id="c-p1-when"></p>
+<ul class="cledger" id="c-p1-led"></ul>
+<p class="csum" id="c-p1-sum"></p>
+<p class="aside">That is only the pay-down. If the house gains value, the share grows too. Part 2 has the whole picture.</p>
+
+<h3>2. Who owns what</h3>
+<p>Whose savings is it? That depends on the rule the family picks. Here are three to try.
+There are no wrong answers, only unwritten ones.</p>
+<fieldset class="crules"><legend>Pick a rule</legend>
+  <label><input type="radio" name="c-rule" value="bought" checked><b>You own the part you bought</b>
+    <span>Grandma and Grandpa's money buys one part of the house. The loan buys the rest, for the three who pay it off.</span></label>
+  <label><input type="radio" name="c-rule" value="back"><b>Grandma and Grandpa get their money back first</b>
+    <span>They are owed what they put in, and no more. The rest goes to the three who pay each month.</span></label>
+  <label><input type="radio" name="c-rule" value="share"><b>Grandma and Grandpa own a set share</b>
+    <span>Half, say, of whatever the family owns. The three who pay each month split the rest.</span></label>
+</fieldset>
+<div class="cgp" id="c-gp-box" hidden>
+  <div class="cyl"><label for="c-gp">Grandma and Grandpa's share</label><output id="c-gp-out" for="c-gp">50%</output></div>
+  <input type="range" id="c-gp" min="0" max="100" step="5" value="50">
+</div>
+<p id="c-p2-lead"></p>
+<div class="chouse" id="c-house"><span class="fam" role="img" tabindex="0"></span><span class="bank" role="img" tabindex="0"></span></div>
+<ul class="cleg">
+  <li><i class="sw fam"></i><span>The family owns</span> <b id="c-fam"></b></li>
+  <li><i class="sw bank"></i><span>The bank is still owed</span> <b id="c-bank"></b></li>
+</ul>
+<p class="chead">Under this rule, the family's part belongs to:</p>
+<div class="cbars" id="c-own-rows">
+  <div class="crow own" data-k="gp" tabindex="0"><div class="cl"><span>Grandma and Grandpa</span><b></b></div><div class="ctrack"><i></i></div></div>
+  <div class="crow own" data-k="mom" tabindex="0"><div class="cl"><span>Mom</span><b></b></div><div class="ctrack"><i></i></div></div>
+  <div class="crow own" data-k="bro" tabindex="0"><div class="cl"><span>Brother</span><b></b></div><div class="ctrack"><i></i></div></div>
+  <div class="crow own" data-k="sis" tabindex="0"><div class="cl"><span>Sister</span><b></b></div><div class="ctrack"><i></i></div></div>
+</div>
+<p class="csum" id="c-rule-note"></p>
+<p class="aside">I split Mom's, Brother's and Sister's part by what each one pays a month. You could split it evenly
+instead. Either way, write it down.</p>
+
+<h3>3. When someone moves out, or the house is sold</h3>
+<fieldset class="who-i"><legend>What happens?</legend><div>
+  <label><input type="radio" name="c-what" value="sold" checked> The house is sold</label>
+  <label><input type="radio" name="c-what" value="gp"> Grandma and Grandpa move out</label>
+  <label><input type="radio" name="c-what" value="mom"> Mom moves out</label>
+  <label><input type="radio" name="c-what" value="bro"> Brother moves out</label>
+  <label><input type="radio" name="c-what" value="sis"> Sister moves out</label>
+</div></fieldset>
+<div id="c-p3"></div>
+
+<div class="tip"><b>Fine print from the robot.</b> These are estimates from a robot with a calculator. Nobody can
+promise what a house will be worth, and I left out income tax. The loan officer and the attorney have the real
+numbers, and theirs win. The attorney also has to bless whichever rule you pick, because it changes taxes and
+Medicaid. Then write the rule into the agreement: questions 2, 9, 11 and 13 below.</div>
+</div>
+
+<h2 id="own">Who owns it</h2>
 <ol class="ask">
   <li>Whose names go on the deed, the paper that says who owns the house?<span></span></li>
-  <li>How is ownership split: equal shares, or by what each person puts in?<span></span></li>
+  <li>How is ownership split: equal shares, or by what each person puts in?
+  <i>Part 2 of <a href="#calc">the calculator above</a> tries three ways.</i><span></span></li>
   <li>Is Grandma and Grandpa's money buying them a share of the house, or is it a gift, or a loan to the rest of you?
   <i>The attorney must answer this one. It changes taxes and Medicaid.</i><span></span></li>
   <li>Who is on the loan?<span></span></li>
 </ol>
 
-<h2>Who pays what</h2>
+<h2 id="pays">Who pays what</h2>
 <ol class="ask" start="5">
   <li>What does each person pay per month, and on what day? The slideshow says Mom $1,400, Brother $800,
   Sister $800, Grandma and Grandpa $0.<span></span></li>
@@ -47,14 +164,16 @@ Then take your answers to the attorney, who turns them into a real signed agreem
   <li>Who decides on repairs, and above what dollar amount does everyone get a vote?<span></span></li>
 </ol>
 
-<h2>When life changes</h2>
+<h2 id="life">When life changes</h2>
 <ol class="ask" start="9">
   <li>If someone wants to move out: how much warning do they give? Do they keep paying? Can the others buy their share,
-  and how is the price set?<span></span></li>
+  and how is the price set? <i>Part 3 of <a href="#calc">the calculator above</a> shows what a buyout costs.</i><span></span></li>
   <li>If a partner or spouse moves in: do they pay? Do they ever get a share?<span></span></li>
-  <li>If Grandma or Grandpa needs to move into care, or dies: what happens to their share?<span></span></li>
+  <li>If Grandma or Grandpa needs to move into care, or dies: what happens to their share?
+  <i>Part 3 of <a href="#calc">the calculator above</a> shows why this one needs a plan.</i><span></span></li>
   <li>If anyone else dies: where does their share go?<span></span></li>
-  <li>When would you all sell the house, and how is the money divided if you do?<span></span></li>
+  <li>When would you all sell the house, and how is the money divided if you do?
+  <i>Part 3 of <a href="#calc">the calculator above</a> shows a sale, year by year.</i><span></span></li>
   <li>How do you settle a disagreement: a vote, a tie-breaker, somebody outside the family?<span></span></li>
 </ol>
 
@@ -80,5 +199,6 @@ and everyone can see the balance.</p>
   <p class="flinks"><a href="./">Home</a> · <a href="grandparents.html">Grandma and Grandpa</a> · <a href="mom.html">Mom</a> · <a href="brother.html">Brother</a> · <a href="sister.html">Sister</a> · <a href="guide.html">The whole guide</a> · <a href="timeline.html">The timeline</a> · <a href="agent.html">Pick an agent</a> · <a href="money.html">The money</a> · <a href="who.html">Who to ask</a> · <a href="ask.html">Ask AI</a> · <a href="words.html">Words explained</a> · <a href="slides/">The slideshow</a></p>
 </footer>
 <script src="assets/hub.js" defer></script>
+<script src="assets/calc.js" defer></script>
 </body>
 </html>

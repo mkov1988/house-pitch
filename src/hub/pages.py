@@ -50,7 +50,7 @@ dates. It works best when it is someone who will live in the house. I would volu
   <a href="guide.html"><b>The whole guide</b><span>The long version, start to finish. About a 15-minute read.</span></a>
   <a href="timeline.html"><b>The timeline</b><span>What happens when, and what waits on what.</span></a>
   <a href="agent.html"><b>Pick an agent</b><span>My pick, ten questions and one scorecard.</span></a>
-  <a href="agreement.html"><b>The family agreement</b><span>One page of questions to answer together, before any paperwork.</span></a>
+  <a href="agreement.html"><b>The family agreement</b><span>Questions to answer together before any paperwork, and a calculator for who owns what.</span></a>
   <a href="money.html"><b>The money</b><span>What it costs up front, what it costs a month, and the calculator.</span></a>
   <a href="who.html"><b>Who to ask</b><span>Every question has a person whose job it is to answer it.</span></a>
   <a href="ask.html"><b>Ask AI</b><span>Type a question, tap once, get an answer. No account needed.</span></a>
@@ -444,16 +444,22 @@ in a hurry. There are no wrong answers, only unwritten ones.</p>
 <div class="tip"><b>Fill this in on paper, or in a private shared document.</b> I am a public website and I save nothing you type. It is the one thing I am bad at on purpose.
 Then take your answers to the attorney, who turns them into a real signed agreement.</div>
 
-<h2>Who owns it</h2>
+<nav class="toc" aria-label="On this page">
+<a href="#calc">What comes back</a><a href="#own">Who owns it</a><a href="#pays">Who pays what</a><a href="#life">When life changes</a>
+</nav>
+<!-- calculator -->
+
+<h2 id="own">Who owns it</h2>
 <ol class="ask">
   <li>Whose names go on the deed, the paper that says who owns the house?<span></span></li>
-  <li>How is ownership split: equal shares, or by what each person puts in?<span></span></li>
+  <li>How is ownership split: equal shares, or by what each person puts in?
+  <i>Part 2 of <a href="#calc">the calculator above</a> tries three ways.</i><span></span></li>
   <li>Is Grandma and Grandpa's money buying them a share of the house, or is it a gift, or a loan to the rest of you?
   <i>The attorney must answer this one. It changes taxes and Medicaid.</i><span></span></li>
   <li>Who is on the loan?<span></span></li>
 </ol>
 
-<h2>Who pays what</h2>
+<h2 id="pays">Who pays what</h2>
 <ol class="ask" start="5">
   <li>What does each person pay per month, and on what day? The slideshow says Mom $1,400, Brother $800,
   Sister $800, Grandma and Grandpa $0.<span></span></li>
@@ -463,14 +469,16 @@ Then take your answers to the attorney, who turns them into a real signed agreem
   <li>Who decides on repairs, and above what dollar amount does everyone get a vote?<span></span></li>
 </ol>
 
-<h2>When life changes</h2>
+<h2 id="life">When life changes</h2>
 <ol class="ask" start="9">
   <li>If someone wants to move out: how much warning do they give? Do they keep paying? Can the others buy their share,
-  and how is the price set?<span></span></li>
+  and how is the price set? <i>Part 3 of <a href="#calc">the calculator above</a> shows what a buyout costs.</i><span></span></li>
   <li>If a partner or spouse moves in: do they pay? Do they ever get a share?<span></span></li>
-  <li>If Grandma or Grandpa needs to move into care, or dies: what happens to their share?<span></span></li>
+  <li>If Grandma or Grandpa needs to move into care, or dies: what happens to their share?
+  <i>Part 3 of <a href="#calc">the calculator above</a> shows why this one needs a plan.</i><span></span></li>
   <li>If anyone else dies: where does their share go?<span></span></li>
-  <li>When would you all sell the house, and how is the money divided if you do?<span></span></li>
+  <li>When would you all sell the house, and how is the money divided if you do?
+  <i>Part 3 of <a href="#calc">the calculator above</a> shows a sale, year by year.</i><span></span></li>
   <li>How do you settle a disagreement: a vote, a tie-breaker, somebody outside the family?<span></span></li>
 </ol>
 
@@ -502,6 +510,7 @@ slideshow left out. I did that math, so that one is on me and not on him.</p>
   <li>A loan at 7.21% for 30 years</li>
 </ul>
 <p><a class="more" href="slides/#15">Change any of those numbers in the calculator →</a></p>
+<p><a class="more" href="agreement.html#calc">See what comes back when someone moves out or the house is sold →</a></p>
 
 <h2>What the $3,000 a month covers</h2>
 <ul>
