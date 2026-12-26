@@ -47,6 +47,7 @@ dates. It isn't me.
   <a href="agreement.html"><b>The family agreement</b><span>The one page that keeps Thanksgiving friendly.</span></a>
   <a href="money.html"><b>The money</b><span>What it costs up front, what it costs a month, and the calculator.</span></a>
   <a href="who.html"><b>Who to ask</b><span>Hint: not me.</span></a>
+  <a href="ask.html"><b>Ask AI</b><span>Type a question, tap once, get an answer. No account needed.</span></a>
   <a href="words.html"><b>Words explained</b><span>Escrow, earnest money and other things nobody explains.</span></a>
   <a href="slides/"><b>The slideshow</b><span>For when you need to remember why.</span></a>
 </div>
@@ -509,12 +510,58 @@ work for you, not for a bank or an agent.</p>
 <p><b>Find one:</b> <a href="https://www.consumerfinance.gov/find-a-housing-counselor/">the government's counselor search</a>.
 The same agency has a good plain-language <a href="https://www.consumerfinance.gov/owning-a-home/">guide to buying a house</a>.</p></div>
 
+<div class="who"><h3>“I have a quick question and it's 11 at night.”</h3>
+<p><b>Ask:</b> <a href="ask.html">Ask AI</a>. It already knows the family's plan. Good for explaining things and drafting emails.
+Check money and legal answers with the right person above.</p></div>
+
 <div class="who"><h3>“What does this word mean?”</h3>
 <p><b>Ask:</b> <a href="words.html">Words explained</a>.</p></div>
 
 <div class="who"><h3>“Something else.”</h3>
 <p><b>Ask:</b> the point person. Then the professional whose job it is.</p>
 <p><b>Me:</b> last resort. I built a whole website so you wouldn't.</p></div>
+"""
+
+ASK = """
+<span class="kicker">No account needed</span>
+<h1>Ask AI</h1>
+<p class="lede">Type a question and tap the button. A free chatbot opens with your question already in it,
+along with the family's plan, and starts answering.</p>
+
+<form class="askbox" id="askform">
+  <fieldset class="who-i"><legend>I am</legend><div>
+    <label><input type="radio" name="me" value="grandparents"> Grandma or Grandpa</label>
+    <label><input type="radio" name="me" value="mom"> Mom</label>
+    <label><input type="radio" name="me" value="brother"> My brother</label>
+    <label><input type="radio" name="me" value="sister"> My sister</label>
+  </div></fieldset>
+  <label for="askq">Your question</label>
+  <textarea id="askq" rows="3" placeholder="For example: what does escrow mean?"></textarea>
+  <a class="askgo" id="askgo" href="#askq" target="_blank" rel="noopener noreferrer">Ask AI →</a>
+  <p class="asknote" id="asknote"></p>
+</form>
+
+<div class="after" id="after" hidden></div>
+
+<h2>Or tap one of these</h2>
+<div class="chips" id="chips">
+  <a href="#askq" target="_blank" rel="noopener noreferrer">What should I be doing this week?</a>
+  <a href="#askq" target="_blank" rel="noopener noreferrer">Explain earnest money like I am ten years old.</a>
+  <a href="#askq" target="_blank" rel="noopener noreferrer">Write a short email to my landlord asking if I can go month to month when my lease ends.</a>
+  <a href="#askq" target="_blank" rel="noopener noreferrer">What questions should I ask a loan officer on the first call?</a>
+  <a href="#askq" target="_blank" rel="noopener noreferrer">What does “clear to close” mean, and what happens after it?</a>
+  <a href="#askq" target="_blank" rel="noopener noreferrer">What happens on closing day, step by step?</a>
+  <a href="#askq" target="_blank" rel="noopener noreferrer">What should an elder-law attorney visit cost, and what do we bring?</a>
+</div>
+
+<div class="warn"><b>Two things to know.</b>
+<ol>
+  <li>Your question goes to a chatbot run by another company. Don't type account numbers, Social Security numbers or passwords.</li>
+  <li>A chatbot can be confidently wrong. Use it to understand things and to draft emails. For money and legal decisions,
+  check with the right person on <a href="who.html">Who to ask</a>.</li>
+</ol></div>
+
+<noscript><p>This page needs JavaScript turned on. Without it, open any chatbot and type your question there.</p></noscript>
 """
 
 WORDS_LIST = [

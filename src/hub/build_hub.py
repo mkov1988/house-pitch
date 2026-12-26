@@ -27,6 +27,7 @@ MENU = [
     ('agreement', 'The family agreement'),
     ('money', 'The money'),
     ('who', 'Who to ask'),
+    ('ask', 'Ask AI'),
     ('words', 'Words explained'),
 ]
 
@@ -98,6 +99,8 @@ def render_steps(steps):
 {s['body']}
 {say}
 {done}
+<p class="askrow"><a class="askstep" href="ask.html" target="_blank" rel="noopener noreferrer">Ask AI about this step</a>
+<a class="askown" href="ask.html">or type your own question</a></p>
 <label class="tick"><input type="checkbox"> <span>I've done this</span></label>
 </div>
 </details>""")
@@ -156,6 +159,7 @@ SHARED = {
     'agreement': ('The family agreement', pages.AGREEMENT),
     'money': ('The money', pages.MONEY),
     'who': ('Who to ask', pages.WHO),
+    'ask': ('Ask AI', pages.ASK),
     'words': ('Words explained', pages.WORDS),
 }
 
@@ -252,6 +256,28 @@ ol.plan li::before{content:counter(p);position:absolute;left:0;top:0;width:42px;
 .tick{display:flex;align-items:center;gap:12px;font-weight:800;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;min-height:52px}
 .tick input{width:26px;height:26px;margin:0;accent-color:var(--green);flex:none}
 
+.askrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:1.1em 0}
+.askstep,.askgo{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;background:var(--ink);color:var(--paper);border:2px solid var(--ink);border-radius:999px;font-weight:800;text-decoration:none;cursor:pointer;font:inherit;font-weight:800}
+.askstep:hover,.askgo:hover{background:#000;color:#fff}
+.askstep,.askgo,.chips a,.after .alt{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.askown{font-size:.9em;color:var(--dim)}
+.askbox{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:16px;box-shadow:6px 6px 0 var(--ink);margin:1.2em 6px 1.6em 0}
+.askbox label{display:block;font-weight:800;margin-bottom:6px}
+.askbox textarea{display:block;width:100%;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px;min-height:5.2em;resize:vertical}
+.askgo{width:100%;font-size:1.15em;min-height:58px;margin-top:12px}
+.asknote{font-size:.84em;color:var(--dim);margin:10px 0 0;text-align:center}
+.who-i{border:0;padding:0;margin:0 0 14px}
+.who-i legend{font-weight:800;padding:0;margin-bottom:6px}
+.who-i div{display:flex;flex-wrap:wrap;gap:8px}
+.who-i label{display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:600;padding:8px 14px;border:1px solid var(--ink);border-radius:999px;background:#fff;min-height:44px;cursor:pointer}
+.who-i input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+.chips{display:grid;gap:10px;margin:0 0 1.4em}
+.chips a{display:block;padding:12px 16px;background:var(--card);border:1px solid var(--ink);border-radius:14px;text-decoration:none;font-weight:600}
+.chips a::after{content:" →";font-weight:800}
+.after{background:var(--yellow-soft);border:2px solid var(--ink);border-radius:14px;padding:14px 16px;margin:0 0 1.4em}
+.after>:last-child{margin-bottom:0}
+.after .copy{margin:4px 8px 4px 0}
+.after .alt{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;margin:4px 8px 4px 0;border:1px solid var(--ink);border-radius:999px;background:#fff;text-decoration:none;font-weight:700}
 .toc{display:flex;flex-wrap:wrap;gap:8px;margin:1.2em 0}
 .toc a{padding:7px 14px;border:1px solid var(--ink);border-radius:999px;text-decoration:none;font-size:.9em;font-weight:600;background:var(--card)}
 .option,.who,.cost,.phase{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
@@ -292,7 +318,7 @@ footer{max-width:740px;margin:0 auto;padding:22px 18px 44px;border-top:2px solid
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media print{
   body,body.big{background:#fff;font-size:11.5pt}
-  .menu,.next,.saved,.tools,.copy,.skip,.back,.flinks,.chev,.cont{display:none!important}
+  .menu,.next,.saved,.tools,.copy,.skip,.back,.flinks,.chev,.cont,.askrow,.after,.askbox,.chips{display:none!important}
   .top{border:0;padding:0 0 8pt}
   main,footer{max-width:none;padding-left:0;padding-right:0}
   .person,.next{box-shadow:none}
@@ -389,20 +415,111 @@ JS = r"""(function () {
     }
   }
 
+  function copyText(text, b) {
+    var ok = function () { var t = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = t; }, 1600); };
+    var old = function () {
+      var ta = d.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; d.body.appendChild(ta); ta.select();
+      try { d.execCommand('copy'); ok(); } catch (e) {}
+      d.body.removeChild(ta);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, old); else old();
+  }
+  function squash(t) { return (t || '').replace(/\s+/g, ' ').trim(); }
+
   // "Copy the words" buttons.
   [].forEach.call(d.querySelectorAll('.copy'), function (b) {
-    b.addEventListener('click', function () {
-      var text = b.parentNode.querySelector('.sayt').textContent.replace(/\s+/g, ' ').trim();
-      var ok = function () { var t = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = t; }, 1600); };
-      var old = function () {
-        var ta = d.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed'; ta.style.opacity = '0'; d.body.appendChild(ta); ta.select();
-        try { d.execCommand('copy'); ok(); } catch (e) {}
-        d.body.removeChild(ta);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, old); else old();
+    b.addEventListener('click', function () { copyText(squash(b.parentNode.querySelector('.sayt').textContent), b); });
+  });
+
+  // Ask AI. One tap opens a free chatbot in a new tab with the question, a few rules and the family plan
+  // already typed in. The first entry is the main button; the others are offered if it does not start.
+  // "max" is how many characters of prompt each one takes reliably through a link.
+  var AI = [
+    { name: 'ChatGPT', pre: 'https://chatgpt.com/?q=', post: '', max: 1900 },
+    { name: 'Google', pre: 'https://www.google.com/search?udm=50&q=', post: '', max: 1200 },
+    { name: 'Duck.ai', pre: 'https://duckduckgo.com/?q=', post: '&ia=chat&bang=true', max: 1900 }
+  ];
+  var RULES = 'Answer like a patient friend who knows real estate. Use plain words and short numbered steps, and explain any jargon. Give the answer first and do not ask me questions back. If it is a legal, tax or loan decision, say which professional should confirm it.';
+  var PLAN = 'My family is pooling money to buy one house near Cleveland, Ohio, for about $500,000. My grandparents sell their house and that money is the down payment, more than half the price. My mom and her two adult children take the loan for the rest and split about $3,000 a month. Two of us rent and must not give lease notice until the new house is under contract. The grandparents see an elder-law attorney before any money moves. One real-estate agent handles both the sale and the purchase.';
+  var ROLE = {
+    grandparents: 'I am one of the grandparents. We are selling our house.',
+    mom: 'I am the mom. I rent an apartment now and I will be on the loan.',
+    brother: 'I am the brother, one of the two adult children. I rent an apartment now and I will be on the loan.',
+    sister: 'I am the sister, one of the two adult children. I live with my mom now and I will be on the loan.'
+  };
+  var STEP_Q = 'Explain this step to me in plain words, tell me exactly what to do first, and tell me what people usually get wrong.';
+  // The question goes first, so that if a link is ever cut short it is the background that is lost.
+  function buildPrompt(max, q, role, stepTitle, stepBody) {
+    var head = 'My question: ' + q + '\n\nHow to answer: ' + RULES;
+    var me = ROLE[role] ? '\n\nAbout me: ' + ROLE[role] : '';
+    var st = stepTitle ? '\n\nI am on this step of our family checklist: "' + stepTitle + '".' : '';
+    var bg = '\n\nBackground: ' + PLAN;
+    if (head.length + me.length + st.length + bg.length > max) bg = '';
+    var room = max - head.length - me.length - st.length - bg.length - 24;
+    if (st && stepBody && room > 150) {
+      st += ' The checklist says: ' + (stepBody.length > room ? stepBody.slice(0, room).replace(/\s+\S*$/, '') + '…' : stepBody);
+    }
+    return (head + me + st + bg).slice(0, max);
+  }
+  function aiLink(i, q, role, title, body) { return AI[i].pre + encodeURIComponent(buildPrompt(AI[i].max, q, role, title, body)) + AI[i].post; }
+  // What the reader sees on this page after the chatbot opens in its own tab.
+  function afterAsk(host, q, role, title, body) {
+    var box = host.nextElementSibling;
+    if (!box || !box.classList.contains('after')) { box = d.createElement('div'); box.className = 'after'; host.parentNode.insertBefore(box, host.nextSibling); }
+    box.hidden = false; box.textContent = ''; box.setAttribute('role', 'status');
+    var p = d.createElement('p'), b = d.createElement('b');
+    b.textContent = AI[0].name + ' opened in a new tab';
+    p.appendChild(b); p.appendChild(d.createTextNode(' and should start answering by itself. If your question is sitting there unsent, tap the send arrow.'));
+    box.appendChild(p);
+    var p2 = d.createElement('p'); p2.textContent = 'Nothing there? Try another one, or copy your question and paste it into any chatbot:'; box.appendChild(p2);
+    var row = d.createElement('p');
+    for (var i = 1; i < AI.length; i++) {
+      var a = d.createElement('a'); a.className = 'alt'; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.href = aiLink(i, q, role, title, body); a.textContent = 'Try ' + AI[i].name; row.appendChild(a);
+    }
+    var c = d.createElement('button'); c.type = 'button'; c.className = 'copy'; c.textContent = 'Copy my question';
+    c.addEventListener('click', function () { copyText(buildPrompt(1900, q, role, title, body), c); });
+    row.appendChild(c); box.appendChild(row);
+  }
+  // Buttons on the step pages: the step itself is the context.
+  [].forEach.call(d.querySelectorAll('.askstep'), function (a) {
+    a.addEventListener('click', function () {
+      var s = a.closest('details.step'); if (!s) return;
+      var title = squash(s.querySelector('summary b').textContent);
+      var c = s.querySelector('.sb').cloneNode(true);
+      [].forEach.call(c.querySelectorAll('.tick,.askrow,.copy,.after'), function (x) { x.parentNode.removeChild(x); });
+      [].forEach.call(c.querySelectorAll('.sayh'), function (x) { x.textContent += ': '; });
+      var body = squash(c.textContent);
+      a.href = aiLink(0, STEP_Q, page, title, body);
+      afterAsk(a.parentNode, STEP_Q, page, title, body);
     });
   });
+  // The Ask AI page: a box to type in, and ready-made questions.
+  var form = d.getElementById('askform');
+  if (form) {
+    var box = d.getElementById('askq'), go = d.getElementById('askgo'), note = d.getElementById('asknote');
+    var saidNote = 'Opens ' + AI[0].name + ' in a new tab. Free, no account needed.';
+    note.textContent = saidNote;
+    var who = get('hub:askme') || get('hub:me');
+    [].forEach.call(form.querySelectorAll('input[name=me]'), function (r) {
+      if (r.value === who) r.checked = true;
+      r.addEventListener('change', function () { set('hub:askme', r.value); });
+    });
+    var role = function () { var r = form.querySelector('input[name=me]:checked'); return r ? r.value : ''; };
+    var ask = function (a, q, e) {
+      if (!q) { e.preventDefault(); note.textContent = 'Type your question first, or tap one of the questions below.'; box.focus(); return; }
+      note.textContent = saidNote;
+      a.href = aiLink(0, q, role(), '', '');
+      afterAsk(form, q, role(), '', '');
+    };
+    go.addEventListener('click', function (e) { ask(go, squash(box.value).slice(0, 700), e); });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); go.click(); } });
+    form.addEventListener('submit', function (e) { e.preventDefault(); });
+    [].forEach.call(d.querySelectorAll('#chips a'), function (a) {
+      a.addEventListener('click', function (e) { box.value = squash(a.textContent); ask(a, squash(a.textContent), e); });
+    });
+  }
 
   // Keeps a copy of the pages on this device so they open without a signal.
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -412,7 +529,7 @@ JS = r"""(function () {
 """
 
 SW = r"""// Keeps a copy of the pages on the phone so they still open without a signal.
-const C = 'house-v2';
+const C = 'house-v3';
 const FIRST = %s;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FIRST))); });
 self.addEventListener('activate', e => e.waitUntil(
