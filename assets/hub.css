@@ -64,7 +64,9 @@ ol.plan li::before{content:counter(p);position:absolute;left:0;top:0;width:42px;
 .bar{height:8px;background:rgba(0,0,0,.16);border-radius:99px;margin:10px 0 4px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:99px;transition:width .3s}
 .np{font-size:.8em;font-weight:700}
-.saved{color:var(--dim);font-size:.9em}
+.saved,.aside{color:var(--dim);font-size:.9em}
+.signoff{font-weight:800;font-size:1.1em;margin:2em 0 0}
+.signoff span{display:block;font-weight:400;font-size:.82em;color:var(--dim)}
 .tools{display:flex;flex-wrap:wrap;gap:10px}
 .linkbtn{font:inherit;font-size:.9em;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
 

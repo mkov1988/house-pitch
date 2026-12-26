@@ -7,15 +7,15 @@ def step(id, title, meta, body, say=None, done=None):
 
 RULES_LOAN = """
 <div class="warn">
-<b>Until you have the keys:</b> no new credit cards, no car loan, no co-signing for anyone,
+<b>One favor until you have the keys:</b> no new credit cards, no car loan, no co-signing for anyone,
 no big cash deposits, and no job change without calling the loan officer first.
-Any one of these can sink the loan in the last week.
+The bank checks everything again in the last week, and any one of these can sink the loan.
 </div>
 """
 
 
 def loan_trio(key, pays, has_lease):
-    """Steps for Mom, my brother and my sister. They share most of them."""
+    """Steps for Mom, Brother and Sister. They share most of them."""
     s = []
 
     s.append(step(
@@ -24,12 +24,13 @@ def loan_trio(key, pays, has_lease):
         <a href="agreement.html">the family agreement page</a>: whose names go on the house, who pays what,
         and what happens if someone moves out.</p>
         <p>At the same sitting, pick your <b>point person</b>: the one who takes the agent's and the loan
-        officer's calls and keeps the dates. It is not me.</p>""",
+        officer's calls and keeps the dates. It works best when it is someone who will live in the house.</p>
+        <p>This is step one because every later step gets easier once these are settled.</p>""",
         done='Every question has an answer or says “ask the attorney”, and you know who the point person is.'))
 
     s.append(step(
         'credit', 'Check your credit reports', 'About 30 minutes · On your own',
-        """<p>Go to <a href="https://www.annualcreditreport.com/">annualcreditreport.com</a>. It is the official
+        """<p>This one sounds scarier than it is. Go to <a href="https://www.annualcreditreport.com/">annualcreditreport.com</a>. It is the official
         free site, so don't pay anyone for this. Pull your report from all three companies:
         Equifax, Experian and TransUnion.</p>
         <ul>
@@ -43,7 +44,7 @@ def loan_trio(key, pays, has_lease):
                      "<li>You don't pay rent today, so the bank may ask for a short signed note from Mom saying you live with her rent-free.</li>")
     s.append(step(
         'folder', 'Build your loan folder', 'About an hour · On your own',
-        f"""<p>The bank will ask for all of this. Having it ready makes you look organized, which helps.</p>
+        f"""<p>The bank will ask for all of this. Having it ready makes you look organized, and banks love organized.</p>
         <ul>
         <li>Your W-2 forms for the last two years (and full tax returns if you have side income or work for yourself)</li>
         <li>Your pay stubs for the last 30 days</li>
@@ -80,7 +81,7 @@ def loan_trio(key, pays, has_lease):
             done='You have the answers in writing. An email from the landlord counts.'))
 
     s.append(step(
-        'preapproval', 'Get pre-approved, the three of you together', 'One to two weeks · Mom, my brother and my sister',
+        'preapproval', 'Get pre-approved, the three of you together', 'One to two weeks · Mom, Brother and Sister',
         """<p>A <b>pre-approval</b> is a letter from a lender saying how much it will lend you, after it has checked
         your income and your credit. Sellers won't take an offer seriously without one.</p>
         <ul>
@@ -106,7 +107,7 @@ def loan_trio(key, pays, has_lease):
 
     s.append(step(
         'tour', 'Tour houses with the must-have list', 'A few weekends · Everyone who can come',
-        """<p>Don't fall for a kitchen. Check these first, every time:</p>
+        """<p>This is the fun part. Kitchens are charming and they know it, so check these first, every time:</p>
         <ul>
         <li>A bedroom and a full bathroom on the first floor, for Grandma and Grandpa</li>
         <li>A second bathroom on the first floor for everyone else (a half bathroom is fine)</li>
@@ -138,7 +139,8 @@ def loan_trio(key, pays, has_lease):
         <li><b>Paperwork:</b> the loan officer will ask for more documents. Answer the same day.</li>
         <li><b>Insurance:</b> get two or three quotes for homeowner's insurance. The bank needs proof before closing.</li>
         </ul>
-        <p>You are waiting for three words from the lender: <b>clear to close</b>. That means the loan is fully approved.</p>""",
+        <p>You are waiting for three words from the lender: <b>clear to close</b>. That means the loan is fully approved.</p>
+        <p>These weeks feel slow. That is normal. Slow means the paperwork is working.</p>""",
         done='The lender says “clear to close”.'))
 
     if has_lease:
@@ -161,7 +163,7 @@ def loan_trio(key, pays, has_lease):
 
     s.append(step(
         'closing', 'Closing day', 'About an hour · All three of you',
-        """<p><b>Closing</b> is when you sign the loan and the house becomes yours.</p>
+        """<p><b>Closing</b> is when you sign the loan and the house becomes yours. You will sign your name more times than seems reasonable. That is normal too.</p>
         <ul>
         <li>Walk through the house one last time before you sign. Make sure it is how you agreed.</li>
         <li>Bring your driver's license.</li>
@@ -196,7 +198,7 @@ def loan_trio(key, pays, has_lease):
 GRANDPARENTS = [
     step('attorney', 'See an elder-law attorney', 'One visit, about an hour · Bring someone from the family',
          """<p>An <b>elder-law attorney</b> is a lawyer who works on money, housing and care questions for older people.
-         This visit comes first, before the house is listed and before any money moves.</p>
+         This visit comes first, before the house is listed and before any money moves. It is there to protect the two of you.</p>
          <p><b>Why:</b> the money from your house is going into a house you will share. How that is written down decides
          who owns what. It can also decide whether Medicaid, the government program that helps pay for nursing-home
          care, would help you later. Medicaid looks back five years at gifts.</p>
@@ -247,7 +249,7 @@ GRANDPARENTS = [
          done='The contract is signed and you know the day the sign goes up.'),
 
     step('ready', 'Get the house ready for photos', 'Two to four weeks · The family does the lifting',
-         """<p>Your agent will give you a short list. It usually comes down to this:</p>
+         """<p>The family does the lifting. Your job is to point. Your agent will give you a short list, and it usually comes down to this:</p>
          <ul>
          <li>Clear the counters, the closets and the garage</li>
          <li>Fix the small things: drips, loose handles, burnt-out bulbs</li>
@@ -298,7 +300,8 @@ GRANDPARENTS = [
 
     step('move', 'Moving day', 'One day · The family and the movers',
          """<p>Your rooms get set up first: the bed, your chair, the TV, your bathroom things and your medicine.
-         Put night lights in the bedroom, the bathroom and the hall between them.</p>""",
+         Put night lights in the bedroom, the bathroom and the hall between them.</p>
+         <p>Then sit down. You sold a house. You have earned the chair.</p>""",
          done='You have slept in your new bedroom.'),
 
     step('after', 'The week after', 'A few phone calls · With help',

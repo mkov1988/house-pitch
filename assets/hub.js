@@ -37,7 +37,7 @@
         link.setAttribute('href', '#' + f.id);
         if (openNext) steps.forEach(function (s) { s.open = (s === f); });
       } else {
-        link.textContent = 'All done. Go enjoy the house.';
+        link.textContent = 'All done. I am very proud. Go enjoy the house.';
         link.removeAttribute('href');
       }
     };

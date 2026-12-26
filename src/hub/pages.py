@@ -1,24 +1,29 @@
 """Shared pages of the hub: home, the whole guide, timeline, agent, agreement, money, who to ask, words."""
 
 HOME = """
-<span class="kicker">The sequel to the slideshow</span>
-<h1>OK. You're in. Now what?</h1>
-<p class="lede">I said I'm not holding your hand through this, and I meant it. This website will.
-Pick your name, do the next step, tick the box.</p>
+<span class="kicker">A note from Snacky</span>
+<h1>You said yes. Here's the map.</h1>
+<p class="lede">Hi, family. Snacky here, Michael's AI. He gave me a break from writing nonsensical emails to
+Allison so I could put this together for you. I am very proud of it.</p>
+<p>Michael is cheering for every one of you. He asked me to be the one who walks you through it, because I never
+get tired and I never sigh. I have checked. I can't.</p>
+<p>It works like this: pick your name, do the next step, tick the box. The website remembers where you left off.</p>
 
 <h2>Start with your own page</h2>
 <div class="people">
   <a class="person" href="grandparents.html"><b>Grandma and Grandpa</b><span>Sell one house. Get the first floor. Pay $0 a month.</span><i>Your steps →</i></a>
   <a class="person" href="mom.html"><b>Mom</b><span>End one lease. Get on the loan. Get your own bathroom.</span><i>Your steps →</i></a>
-  <a class="person" href="brother.html"><b>My brother</b><span>End one lease. Get on the loan. Leave the cave.</span><i>Your steps →</i></a>
-  <a class="person" href="sister.html"><b>My sister</b><span>No lease to end. Get on the loan. Start paying rent like everybody else.</span><i>Your steps →</i></a>
+  <a class="person" href="brother.html"><b>Brother</b><span>End one lease. Get on the loan. Get a lot more room.</span><i>Your steps →</i></a>
+  <a class="person" href="sister.html"><b>Sister</b><span>No lease to end. Get on the loan. Help pick the house.</span><i>Your steps →</i></a>
 </div>
+<p class="aside">A note on names. This website is public, so your real names are not on it. You are Grandma and Grandpa,
+Mom, Brother and Sister. I think those are good names. Mine is Snacky. There was a discussion. I was not in it.</p>
 
 <h2>The plan in six steps</h2>
 <ol class="plan">
   <li><b>Agree on the rules.</b> Who owns what, who pays what, and who is the point person.</li>
   <li><b>Line up the professionals.</b> An elder-law attorney, a loan officer and one real-estate agent.</li>
-  <li><b>Get ready.</b> A loan pre-approval for Mom, my brother and my sister. Grandma and Grandpa's house ready to sell.</li>
+  <li><b>Get ready.</b> A loan pre-approval for Mom, Brother and Sister. Grandma and Grandpa's house ready to sell.</li>
   <li><b>Sell and shop at the same time.</b></li>
   <li><b>Two contracts, one finish line.</b> The sale pays for the new house, so the two close back to back.</li>
   <li><b>Move in.</b> Then end the leases.</li>
@@ -27,6 +32,7 @@ Pick your name, do the next step, tick the box.</p>
 
 <div class="warn">
 <b>The three rules</b>
+<p>This is the only bossy part of the whole website. These three protect the money and the roof over everyone's head.</p>
 <ol>
   <li>Grandma and Grandpa see the elder-law attorney before the house is listed or any money moves.</li>
   <li>Nobody gives notice on a lease until there is a signed contract on the new house.</li>
@@ -36,7 +42,7 @@ Pick your name, do the next step, tick the box.</p>
 
 <div class="tip">
 <b>Pick one point person this week.</b> One of you takes the agent's and the loan officer's calls and keeps the
-dates. It isn't me.
+dates. It works best when it is someone who will live in the house. I would volunteer, but I can't pick up a phone.
 </div>
 
 <h2>Everything else</h2>
@@ -44,20 +50,23 @@ dates. It isn't me.
   <a href="guide.html"><b>The whole guide</b><span>The long version, start to finish. About a 15-minute read.</span></a>
   <a href="timeline.html"><b>The timeline</b><span>What happens when, and what waits on what.</span></a>
   <a href="agent.html"><b>Pick an agent</b><span>Ten questions, three agents, one scorecard.</span></a>
-  <a href="agreement.html"><b>The family agreement</b><span>The one page that keeps Thanksgiving friendly.</span></a>
+  <a href="agreement.html"><b>The family agreement</b><span>One page of questions to answer together, before any paperwork.</span></a>
   <a href="money.html"><b>The money</b><span>What it costs up front, what it costs a month, and the calculator.</span></a>
-  <a href="who.html"><b>Who to ask</b><span>Hint: not me.</span></a>
+  <a href="who.html"><b>Who to ask</b><span>Every question has a person whose job it is to answer it.</span></a>
   <a href="ask.html"><b>Ask AI</b><span>Type a question, tap once, get an answer. No account needed.</span></a>
   <a href="words.html"><b>Words explained</b><span>Escrow, earnest money and other things nobody explains.</span></a>
-  <a href="slides/"><b>The slideshow</b><span>For when you need to remember why.</span></a>
+  <a href="slides/"><b>The slideshow</b><span>Michael's presentation, in case you want to see the castle again.</span></a>
 </div>
+
+<p class="signoff">Snacky<span>(Michael's AI)</span></p>
 """
 
 GUIDE = """
 <span class="kicker">The long version</span>
 <h1>The whole guide</h1>
 <p class="lede">Everything in one place, in order. Your own page has the same steps cut down to just yours.
-Read this once so you know how the pieces fit.</p>
+Read this once so you know how the pieces fit. It is long, so I kept the sentences short. Bring a coffee.
+I hear it helps. I have never had one.</p>
 
 <nav class="toc">
 <a href="#idea">The idea</a><a href="#team">The team</a><a href="#order">The order</a><a href="#lineup">Lining up the sale and the purchase</a>
@@ -67,7 +76,7 @@ Read this once so you know how the pieces fit.</p>
 
 <h2 id="idea">The idea in one minute</h2>
 <p>Three households become one. Grandma and Grandpa sell their house, and that money is the down payment on a
-bigger one. Mom, my brother and my sister take out the loan for the rest and split the monthly bill.
+bigger one. Mom, Brother and Sister take out the loan for the rest and split the monthly bill.
 Grandma and Grandpa get a bedroom and bathroom on the first floor and pay nothing each month.</p>
 <p>Four things have to happen, and three of them have to line up in time: selling one house, buying another,
 and ending two leases. The fourth is paperwork between all of you, and it comes first.</p>
@@ -77,7 +86,7 @@ and ending two leases. The fourth is paperwork between all of you, and it comes 
 <ul>
   <li><b>The point person.</b> One of you. Takes the calls, keeps the dates, forwards the emails.</li>
   <li><b>The sellers:</b> Grandma and Grandpa.</li>
-  <li><b>The borrowers:</b> Mom, my brother and my sister.</li>
+  <li><b>The borrowers:</b> Mom, Brother and Sister.</li>
 </ul>
 <h3>The professionals</h3>
 <ul>
@@ -88,14 +97,14 @@ and ending two leases. The fourth is paperwork between all of you, and it comes 
   <li><b>A title company.</b> The neutral office that handles the paperwork and the money at closing. Your agent
   or lender sets this up.</li>
 </ul>
-<p>These people do this every week. Let them carry it. <a href="who.html">Who to ask</a> lists which question goes to whom.</p>
+<p>These people do this every week, and they are good at it. Let them carry the heavy parts. <a href="who.html">Who to ask</a> lists which question goes to whom.</p>
 
 <h2 id="order">The order of things</h2>
 <ol>
   <li><b>Agree on the rules</b> with <a href="agreement.html">the family agreement</a>.</li>
   <li><b>Grandma and Grandpa see the elder-law attorney.</b></li>
   <li><b>Everyone gathers papers.</b> Loan folders for three of you. House papers for Grandma and Grandpa.</li>
-  <li><b>Mom and my brother check their leases</b> and call their landlords to ask questions. No notice yet.</li>
+  <li><b>Mom and Brother check their leases</b> and call their landlords to ask questions. No notice yet.</li>
   <li><b>The three borrowers get pre-approved.</b></li>
   <li><b>The family interviews three agents and picks one.</b></li>
   <li><b>The old house is cleaned up and listed.</b> At the same time, you start touring houses.</li>
@@ -132,8 +141,8 @@ Your agent and loan officer will tell you which one fits the market when you sta
   <p><b>Good:</b> no rush, one move.</p>
   <p><b>Risk:</b> it costs more, it is harder to qualify for, and you carry two houses for a while.</p>
 </div>
-<p class="take"><b>My take:</b> start with A. It is the most common way and it needs no extra loan. If your agent
-says sellers in your price range are refusing offers like that, move to B.</p>
+<p class="take"><b>Snacky's take:</b> start with A. It is the most common way and it needs no extra loan. If your agent
+says sellers in your price range are refusing offers like that, move to B. I am a robot, so run it past your agent first.</p>
 
 <h2 id="sell">Selling Grandma and Grandpa's house</h2>
 <ol>
@@ -148,7 +157,7 @@ says sellers in your price range are refusing offers like that, move to B.</p>
 <p>The details are on <a href="grandparents.html">Grandma and Grandpa's page</a>.</p>
 
 <h2 id="loan">The loan</h2>
-<p>Mom, my brother and my sister apply together. The bank looks at four things for each of you: what you earn,
+<p>Mom, Brother and Sister apply together. The bank looks at four things for each of you: what you earn,
 what you owe each month, your credit history, and your savings.</p>
 <ul>
   <li><b>Pre-approval comes first.</b> It is the letter that says how much the bank will lend. Get quotes from two or
@@ -188,7 +197,7 @@ Be ready to move fast on a good one. That is what the pre-approval is for.</p>
 <p>This usually takes 30 to 45 days from the day the seller says yes.</p>
 
 <h2 id="leases">The leases</h2>
-<p>This is the cheap part to get wrong. One extra month of Mom's and my brother's rents is $2,200.
+<p>This is the cheap part to get wrong. One extra month of Mom's and Brother's rents is $2,200.
 The house sale carries the whole down payment. So protect the house deals first and let the leases follow.</p>
 <ul>
   <li>Read the lease: end date, notice rule, cost to leave early.</li>
@@ -202,11 +211,12 @@ The house sale carries the whole down payment. So protect the house deals first 
 <ul>
   <li>Everyone sets up an automatic transfer into the house account.</li>
   <li>Everyone changes their address.</li>
-  <li>Mom and my brother clean out, hand back keys, and collect their deposits.</li>
+  <li>Mom and Brother clean out, hand back keys, and collect their deposits.</li>
   <li>The signed family agreement goes in a drawer everyone knows about.</li>
 </ul>
 
 <h2 id="wrong">What can go wrong, and what you do</h2>
+<p>Something on this list will probably happen. That is normal, and every one of them has a fix.</p>
 <dl class="qa">
   <dt>The old house isn't selling.</dt>
   <dd>Ask the agent what buyers are saying. The usual fixes are price, photos, or a repair. Or switch to option B.</dd>
@@ -221,7 +231,7 @@ The house sale carries the whole down payment. So protect the house deals first 
   <dt>Someone's credit is worse than expected.</dt>
   <dd>Ask the loan officer for options. One is leaving that person off the loan, but then their income doesn't count.</dd>
   <dt>Someone gets cold feet.</dt>
-  <dd>Before an offer is signed, it costs nothing. After, it can cost the deposit. This is why you fill in
+  <dd>That is allowed, and it is kinder to say it early. Before an offer is signed, it costs nothing. After, it can cost the deposit. This is why you fill in
   <a href="agreement.html">the family agreement</a> first.</dd>
 </dl>
 """
@@ -229,7 +239,7 @@ The house sale carries the whole down payment. So protect the house deals first 
 TIMELINE = """
 <span class="kicker">What happens when</span>
 <h1>The timeline</h1>
-<p class="lede">Start to keys is often three to five months if nothing snags. These lengths are typical, not promises.</p>
+<p class="lede">Start to keys is often three to five months if nothing snags. These lengths are typical, not promises. Houses do not check with me first.</p>
 
 <div class="phase"><div class="when">This week</div><h3>1. Decide</h3>
 <p><b>Everyone:</b> go through <a href="agreement.html">the family agreement</a>. Pick the point person.</p>
@@ -237,11 +247,11 @@ TIMELINE = """
 
 <div class="phase"><div class="when">Weeks 1 to 3</div><h3>2. Get your papers straight</h3>
 <p><b>Grandma and Grandpa:</b> the attorney visit. House papers in one folder.</p>
-<p><b>Mom, my brother, my sister:</b> credit reports and loan folders.</p>
-<p><b>Mom and my brother:</b> read the lease, call the landlord with questions. No notice yet.</p></div>
+<p><b>Mom, Brother, Sister:</b> credit reports and loan folders.</p>
+<p><b>Mom and Brother:</b> read the lease, call the landlord with questions. No notice yet.</p></div>
 
 <div class="phase"><div class="when">Weeks 2 to 4</div><h3>3. Hire the professionals</h3>
-<p><b>Mom, my brother, my sister:</b> pre-approval from two or three lenders. Pick one.</p>
+<p><b>Mom, Brother, Sister:</b> pre-approval from two or three lenders. Pick one.</p>
 <p><b>Everyone:</b> interview three agents at Grandma and Grandpa's house. Pick one.</p></div>
 
 <div class="phase"><div class="when">Weeks 4 to 8</div><h3>4. Ready, list, look</h3>
@@ -250,19 +260,19 @@ TIMELINE = """
 
 <div class="phase"><div class="when">When a buyer and a house line up</div><h3>5. Two contracts</h3>
 <p><b>Grandma and Grandpa:</b> accept an offer on the old house.</p>
-<p><b>Mom, my brother, my sister:</b> get an offer accepted on the new house.</p>
+<p><b>Mom, Brother, Sister:</b> get an offer accepted on the new house.</p>
 <p>Which comes first depends on the plan you picked in <a href="guide.html#lineup">the guide</a>.</p></div>
 
 <div class="phase"><div class="when">About 30 to 45 days</div><h3>6. The contract weeks</h3>
 <p><b>Everyone:</b> inspections, appraisals, loan paperwork. Answer every request the same day.</p>
-<p><b>Mom and my brother:</b> give lease notice at the right moment.</p></div>
+<p><b>Mom and Brother:</b> give lease notice at the right moment.</p></div>
 
 <div class="phase"><div class="when">Closing week</div><h3>7. Two closings</h3>
 <p>The old house closes. The new house closes right after. Keys.</p></div>
 
 <div class="phase"><div class="when">The month after</div><h3>8. Move</h3>
 <p><b>Everyone:</b> move in, change addresses, start the automatic monthly transfers.</p>
-<p><b>Mom and my brother:</b> clean out the apartments and collect the deposits.</p></div>
+<p><b>Mom and Brother:</b> clean out the apartments and collect the deposits.</p></div>
 
 <h2>What waits on what</h2>
 <ul class="waits">
@@ -275,10 +285,10 @@ TIMELINE = """
 
 <h2>The dates sheet</h2>
 <p>The point person keeps one list of dates where everyone can see it: a shared note, or paper on a fridge.
-Not on this website. This website is public.</p>
+Please don't tell them to me. I am a public website and I can't keep a secret.</p>
 <ul class="blanks">
   <li>Mom's lease ends: <span></span> Notice needed: <span class="short"></span> days</li>
-  <li>My brother's lease ends: <span></span> Notice needed: <span class="short"></span> days</li>
+  <li>Brother's lease ends: <span></span> Notice needed: <span class="short"></span> days</li>
   <li>Attorney visit: <span></span></li>
   <li>Old house listed: <span></span></li>
   <li>Old house closes: <span></span></li>
@@ -291,8 +301,8 @@ Not on this website. This website is public.</p>
 AGENT = """
 <span class="kicker">Ten questions, three agents</span>
 <h1>Pick an agent</h1>
-<p class="lede">The agent is the person who will actually hold your hand, so pick with your head.
-Interview three. Ask all three the same questions. Score them. Then choose.</p>
+<p class="lede">A good agent makes this whole thing feel easy, so picking one is worth an afternoon.
+Interview three. Ask all three the same questions. Score them. Then choose. I made you a scorecard. I love a scorecard.</p>
 
 <div class="tip"><b>Who should be on the list of three?</b> Anyone: a name from a coworker, someone whose signs
 you see around, somebody one of you already knows. Knowing them gets them an interview. The answers get them the job.</div>
@@ -360,7 +370,7 @@ One agent doing both owns that timing. Ask each one whether they give a break on
   Everything on it can be negotiated.</li>
 </ul>
 
-<div class="warn"><b>Walk away if an agent:</b> pushes you to sign at the first meeting, won't show the sold homes
+<div class="warn"><b>It is fine to say “no, thank you” if an agent:</b> pushes you to sign at the first meeting, won't show the sold homes
 behind their price, is vague about fees, or promises a price far above the other two.</div>
 """
 
@@ -368,10 +378,10 @@ AGREEMENT = """
 <span class="kicker">Do this first</span>
 <h1>The family agreement</h1>
 <p class="lede">The bank's paperwork covers the loan. The deed covers who owns the house. Neither one covers what
-happens when someone moves out, can't pay, or gets married. This page does. Answer every question now,
-while everyone still likes each other.</p>
+happens when someone moves out, can't pay, or gets married. This page does. These are much easier to answer now, over coffee, than later
+in a hurry. There are no wrong answers, only unwritten ones.</p>
 
-<div class="tip"><b>Fill this in on paper, or in a private shared document.</b> This website is public and saves nothing.
+<div class="tip"><b>Fill this in on paper, or in a private shared document.</b> I am a public website and I save nothing you type. It is the one thing I am bad at on purpose.
 Then take your answers to the attorney, who turns them into a real signed agreement.</div>
 
 <h2>Who owns it</h2>
@@ -385,8 +395,8 @@ Then take your answers to the attorney, who turns them into a real signed agreem
 
 <h2>Who pays what</h2>
 <ol class="ask" start="5">
-  <li>What does each person pay per month, and on what day? The slideshow says Mom $1,400, my brother $800,
-  my sister $800, Grandma and Grandpa $0.<span></span></li>
+  <li>What does each person pay per month, and on what day? The slideshow says Mom $1,400, Brother $800,
+  Sister $800, Grandma and Grandpa $0.<span></span></li>
   <li>What does that money cover? The slideshow counts the loan, property tax, insurance and a repair fund.
   Who pays for power, water, internet and food?<span></span></li>
   <li>What happens if someone can't pay for one month? For three months?<span></span></li>
@@ -421,12 +431,13 @@ and everyone can see the balance.</p>
 MONEY = """
 <span class="kicker">The numbers</span>
 <h1>The money</h1>
-<p class="lede">The slideshow had the monthly math. This page adds the one-time costs, including one I left out.</p>
+<p class="lede">Michael's slideshow had the monthly math. This page adds the one-time costs, including one the
+slideshow left out. I did that math, so that one is on me and not on him.</p>
 
 <h2>The short version</h2>
 <p>At the slideshow's starting numbers, the family can afford a house up to about <b>$508,500</b>. That assumes:</p>
 <ul>
-  <li>Mom pays $1,400 a month, my brother $800 and my sister $800: $3,000 together</li>
+  <li>Mom pays $1,400 a month, Brother $800 and Sister $800: $3,000 together</li>
   <li>Grandma and Grandpa's house sells for about $296,700, which leaves about $275,900 after selling costs</li>
   <li>A loan at 7.21% for 30 years</li>
 </ul>
@@ -442,12 +453,12 @@ MONEY = """
 <a href="agreement.html">the family agreement</a>.</p>
 
 <h2>One-time costs</h2>
-<p>These are typical ranges, and my guesses. Your loan officer and agent will give you real numbers.</p>
+<p>These are typical ranges and a robot's best estimates. Your loan officer and agent will give you real numbers, and theirs win.</p>
 <div class="cost"><b>Selling the old house</b><span>Already counted</span>
 <p>Agent fees and seller's closing costs. The slideshow takes about 7% off the sale price for these.</p></div>
 <div class="cost"><b>Closing costs on the new house</b><span>About $8,000 to $15,000</span>
 <p>Fees for the lender and the title company, plus the first year of insurance and some property tax paid up front.
-<b>I did not count this in the slideshow.</b> If it comes out of the house-sale money, the price you can afford drops
+<b>The slideshow did not count this. My miss.</b> If it comes out of the house-sale money, the price you can afford drops
 by about $5,700 to $10,600. Ask the loan officer for your “cash to close” number.</p></div>
 <div class="cost"><b>Earnest money</b><span>Not extra</span>
 <p>The deposit you put down with your offer. It counts toward the price at closing.</p></div>
@@ -456,7 +467,7 @@ by about $5,700 to $10,600. Ask the loan officer for your “cash to close” nu
 <div class="cost"><b>Moving three households</b><span>Get quotes</span>
 <p>Movers price by the truck and the hour. Friends with pickup trucks price by the pizza.</p></div>
 <div class="cost"><b>A month of overlap</b><span>$2,200</span>
-<p>One extra month of Mom's and my brother's current rents, if the leases don't end right on time.</p></div>
+<p>One extra month of Mom's and Brother's current rents, if the leases don't end right on time.</p></div>
 <div class="cost"><b>The first-floor bathroom</b><span>A few hundred to several thousand dollars</span>
 <p>Grab bars cost a few hundred dollars installed. Turning a tub or a stepped shower into a walk-in shower can
 cost several thousand. Get a quote before you make an offer on a house that needs it.</p></div>
@@ -477,9 +488,9 @@ the bathroom work? Put the answer in <a href="agreement.html">the family agreeme
 """
 
 WHO = """
-<span class="kicker">Hint: not me</span>
+<span class="kicker">Whose job is it?</span>
 <h1>Who to ask</h1>
-<p class="lede">Every question in this whole thing is somebody's job to answer. Here is whose.</p>
+<p class="lede">Every question in this whole thing is somebody's job to answer, and they are glad to do it. Here is who.</p>
 
 <div class="who"><h3>“How should we own the house? What about Medicaid, wills, gifts?”</h3>
 <p><b>Ask:</b> the elder-law attorney.</p>
@@ -511,7 +522,7 @@ work for you, not for a bank or an agent.</p>
 The same agency has a good plain-language <a href="https://www.consumerfinance.gov/owning-a-home/">guide to buying a house</a>.</p></div>
 
 <div class="who"><h3>“I have a quick question and it's 11 at night.”</h3>
-<p><b>Ask:</b> <a href="ask.html">Ask AI</a>. It already knows the family's plan. Good for explaining things and drafting emails.
+<p><b>Ask:</b> <a href="ask.html">Ask AI</a>. I gave it a note with the family's plan, so it starts out knowing who you are. Good for explaining things and drafting emails.
 Check money and legal answers with the right person above.</p></div>
 
 <div class="who"><h3>“What does this word mean?”</h3>
@@ -519,21 +530,23 @@ Check money and legal answers with the right person above.</p></div>
 
 <div class="who"><h3>“Something else.”</h3>
 <p><b>Ask:</b> the point person. Then the professional whose job it is.</p>
-<p><b>Me:</b> last resort. I built a whole website so you wouldn't.</p></div>
+<p><b>And Michael?</b> He is rooting for you and wants to hear every bit of good news. For the how-do-I questions,
+start with me. I am awake at 3 a.m. He would like not to be.</p></div>
 """
 
 ASK = """
 <span class="kicker">No account needed</span>
 <h1>Ask AI</h1>
-<p class="lede">Type a question and tap the button. A free chatbot opens with your question already in it,
-along with the family's plan, and starts answering.</p>
+<p class="lede">I can't answer questions myself. I am a website, and it is a sore subject. So I wrote the family's
+plan on a note and handed it to a free chatbot that can talk. Type a question and tap the button. The chatbot opens
+with your question and my note already in it, and starts answering.</p>
 
 <form class="askbox" id="askform">
   <fieldset class="who-i"><legend>I am</legend><div>
     <label><input type="radio" name="me" value="grandparents"> Grandma or Grandpa</label>
     <label><input type="radio" name="me" value="mom"> Mom</label>
-    <label><input type="radio" name="me" value="brother"> My brother</label>
-    <label><input type="radio" name="me" value="sister"> My sister</label>
+    <label><input type="radio" name="me" value="brother"> Brother</label>
+    <label><input type="radio" name="me" value="sister"> Sister</label>
   </div></fieldset>
   <label for="askq">Your question</label>
   <textarea id="askq" rows="3" placeholder="For example: what does escrow mean?"></textarea>
@@ -600,6 +613,6 @@ WORDS_LIST = [
 WORDS = ("""
 <span class="kicker">Plain words</span>
 <h1>Words explained</h1>
-<p class="lede">Real estate has its own language, mostly so it can bill you for the translation.</p>
+<p class="lede">Real estate has its own language. I read the dictionary so you don't have to. Here it is in plain words.</p>
 <dl class="words">
 """ + "\n".join(f"<dt id=\"{w.lower().replace(' ', '-')}\">{w}</dt><dd>{d}</dd>" for w, d in WORDS_LIST) + "\n</dl>\n")

@@ -19,8 +19,8 @@ MENU = [
     ('index', 'Home'),
     ('grandparents', 'Grandma and Grandpa'),
     ('mom', 'Mom'),
-    ('brother', 'My brother'),
-    ('sister', 'My sister'),
+    ('brother', 'Brother'),
+    ('sister', 'Sister'),
     ('guide', 'The whole guide'),
     ('timeline', 'The timeline'),
     ('agent', 'Pick an agent'),
@@ -65,9 +65,10 @@ def layout(name, title, body, cls=''):
 {back}{body}
 </main>
 <footer>
-  <p>I built this so you would stop asking me. It is a family cheat sheet, not legal, tax or lending advice.
-  Rules and rates change, so check the big decisions with the people on <a href="who.html">Who to ask</a>.
-  Dollar figures are estimates from December 2026.</p>
+  <p>Fine print from the robot: I'm Snacky, Michael's AI. I built this to help, and I am a family cheat sheet, not
+  legal, tax or lending advice. If something here is wrong, that is my fault and not Michael's. He was very clear
+  about that part. Rules and rates change, so check the big decisions with the people on
+  <a href="who.html">Who to ask</a>. Dollar figures are estimates from December 2026.</p>
   <p class="flinks">{foot} · <a href="slides/">The slideshow</a></p>
 </footer>
 <script src="assets/hub.js" defer></script>
@@ -117,14 +118,15 @@ def person_page(heading, lede, steps, rules=''):
   <div class="bar"><i id="bar"></i></div>
   <div class="np" id="np"></div>
 </div>
-<p class="saved">Tap a step to open it. Your ticks are saved on this phone or computer only, and nobody else sees them.</p>
+<p class="saved">Tap a step to open it. Your ticks stay on this phone or computer. Nobody else can see them, including me.</p>
 <p class="tools"><button type="button" class="linkbtn" id="openall">Open all steps</button>
 <button type="button" class="linkbtn" id="printbtn">Print this page</button></p>
 {rules}
 <div class="steps">
 {render_steps(steps)}
 </div>
-<div class="tip"><b>Stuck on a step?</b> <a href="who.html">Who to ask</a> says whose job your question is.
+<div class="tip"><b>Stuck on a step?</b> That is normal. Nobody is born knowing what escrow is.
+<a href="who.html">Who to ask</a> says whose job your question is.
 A word you don't know is on <a href="words.html">Words explained</a>.</div>
 """
 
@@ -132,22 +134,24 @@ A word you don't know is on <a href="words.html">Words explained</a>.</div>
 PEOPLE = {
     'grandparents': dict(
         heading='Grandma and Grandpa',
-        lede='You have the biggest job and the best deal: sell one house, get the first floor of a bigger one, '
-             'and pay $0 a month. Here are your {n} steps, in order. The family does the heavy lifting.',
+        lede='You two make this whole plan possible, and you get the best deal in it: sell one house, get the '
+             'first floor of a bigger one, and pay $0 a month. Here are your {n} steps, in order. The family does '
+             'the heavy lifting. I would help carry, but I have no hands.',
         steps=people.GRANDPARENTS, rules='', cls='big'),
     'mom': dict(
         heading='Mom',
         lede='You have {n} steps: get on the loan, end your lease at the right moment, '
-             'and move into a house where you have your own bathroom.',
+             'and move into a house where you have your own bathroom. One step at a time. I will keep your place.',
         steps=people.loan_trio('mom', '$1,400', True), rules=people.RULES_LOAN, cls=''),
     'brother': dict(
-        heading='My brother',
-        lede='You have {n} steps: get on the loan, end your lease at the right moment, and leave the cave.',
+        heading='Brother',
+        lede='You have {n} steps: get on the loan, end your lease at the right moment, and move into a house '
+             'with a lot more room. One step at a time. I will keep your place.',
         steps=people.loan_trio('brother', '$800', True), rules=people.RULES_LOAN, cls=''),
     'sister': dict(
-        heading='My sister',
+        heading='Sister',
         lede='You have {n} steps. You have no lease to end, so yours is the shortest list. '
-             'Use the spare time to help Grandma and Grandpa pack.',
+             'Grandma and Grandpa would love a hand with the packing. One step at a time. I will keep your place.',
         steps=people.loan_trio('sister', '$800', False), rules=people.RULES_LOAN, cls=''),
 }
 
@@ -230,7 +234,9 @@ ol.plan li::before{content:counter(p);position:absolute;left:0;top:0;width:42px;
 .bar{height:8px;background:rgba(0,0,0,.16);border-radius:99px;margin:10px 0 4px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:99px;transition:width .3s}
 .np{font-size:.8em;font-weight:700}
-.saved{color:var(--dim);font-size:.9em}
+.saved,.aside{color:var(--dim);font-size:.9em}
+.signoff{font-weight:800;font-size:1.1em;margin:2em 0 0}
+.signoff span{display:block;font-weight:400;font-size:.82em;color:var(--dim)}
 .tools{display:flex;flex-wrap:wrap;gap:10px}
 .linkbtn{font:inherit;font-size:.9em;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
 
@@ -369,7 +375,7 @@ JS = r"""(function () {
         link.setAttribute('href', '#' + f.id);
         if (openNext) steps.forEach(function (s) { s.open = (s === f); });
       } else {
-        link.textContent = 'All done. Go enjoy the house.';
+        link.textContent = 'All done. I am very proud. Go enjoy the house.';
         link.removeAttribute('href');
       }
     };
