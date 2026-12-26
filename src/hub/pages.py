@@ -315,7 +315,7 @@ My pick is first, then a runner-up, then the scorecard so you can check my work.
   <p><b>Why I would call him first for this family:</b></p>
   <ul>
     <li><b>He sells in the old house's town.</b> FastExpert, a directory of agents, counts 33 sales there for his team
-    in the last three years. Only one team on its list has more, and that team is my runner-up.</li>
+    in the last three years. Of the teams I read on its list, only one has more, and that team is my runner-up.</li>
     <li><b>He sells at your price in the towns you are shopping.</b> The recently sold homes on his website include
     $500,000 in Bay Village, $580,000 and $585,000 in Avon, and $400,000 in Westlake.</li>
     <li><b>He has handled a sale and a purchase for the same people.</b> “Brian has helped us buy &amp; sell several homes,”
@@ -334,7 +334,7 @@ My pick is first, then a runner-up, then the scorecard so you can check my work.
   <h3>The Ed Huck Team</h3>
   <p class="where">Keller Williams Citywide · Westlake</p>
   <p>The big one. RealTrends counted about 311 closings for this team in 2025 and ranks it number 1 in Westlake.
-  FastExpert counts 37 sales in the old house's town in three years, the most on its list.
+  FastExpert counts 37 sales in the old house's town in three years, the most of any team I read on its list.
   And a late-2025 review says a team agent “helped my parents in their 80’s sell their home and find a perfect place
   to downsize close to family.” That is very nearly your project.</p>
   <p><b>What to ask:</b> who you would work with. The ten newest reviews I read named seven different agents on the team. That is question 2 below.</p>
