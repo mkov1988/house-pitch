@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Family meeting: one big house</title>
+<style>
+@font-face{font-family:"Anton";src:url(%%font%%) format("woff2");font-weight:400;font-style:normal;font-display:block}
+:root{--ink:#f6f1e7;--dim:#b8b1a4;--bg:#191919;--panel:#242424;--line:#3a3a3a;--yellow:#ffd23f;--red:#ff4d2e;--good:#53c556;--warn:#f2a600;--blue:#338ced;--orange:#e76624;--s:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0b0b;color:var(--ink);overflow:hidden;touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.slide{position:fixed;inset:0;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s;cursor:pointer}
+.slide.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+.bg{position:absolute;inset:0;background:var(--bg) center/cover no-repeat}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s));transform-origin:center}
+.stage.pad{padding:56px 80px}
+.stage.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px}
+
+.i-cave{background-image:url(%%cave%%);background-position:center 45%}
+.i-hut{background-image:url(%%hut%%);background-position:center 40%}
+.i-farm{background-image:url(%%farm%%);background-position:center 55%}
+.i-castle{background-image:url(%%castle%%);background-position:center 60%}
+.i-hero{background-image:url(%%hero%%);background-position:60% 50%}
+.i-k{background-image:url(%%k%%)}.i-f{background-image:url(%%f%%)}.i-b{background-image:url(%%b%%)}.i-d{background-image:url(%%d%%)}
+
+.h{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;font-size:128px;line-height:1.05;letter-spacing:.012em;text-wrap:balance}
+.h.xxl{font-size:230px;line-height:1}
+.h.xl{font-size:150px}
+.h.m{font-size:70px;line-height:1.08}
+.h u{text-decoration:none;color:var(--yellow)}
+i[data-v]{font-style:normal}
+.h.l{font-size:92px}
+.tag{display:inline-block;background:var(--yellow);color:#111;font-weight:800;font-size:23px;line-height:1;letter-spacing:.14em;text-transform:uppercase;padding:10px 16px 9px;transform:rotate(-2deg);margin-bottom:20px;box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+.sub{font-size:42px;color:var(--dim);margin-top:30px}
+.hint{position:absolute;bottom:56px;left:0;right:0;text-align:center;font-size:22px;color:#8a847a;letter-spacing:.04em}
+
+/* photo slides */
+.photo .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.88) 0%,rgba(0,0,0,.52) 36%,rgba(0,0,0,0) 64%)}
+.photo .h{text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.bl{position:absolute;left:80px;right:80px;bottom:72px}
+.chips{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
+.hero .chips{margin-top:18px}
+.hero .chips span{font-size:28px;padding:10px 22px}
+.chips span{font-size:32px;font-weight:650;padding:12px 24px;border-radius:999px;background:rgba(12,12,12,.66);border:1.5px solid rgba(255,255,255,.3)}
+.note{font-size:31px;color:#efe8da;margin-top:22px;font-style:italic;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+
+[data-step]{opacity:0;transform:translateY(20px);transition:opacity .4s ease,transform .4s ease}
+[data-step].on{opacity:1;transform:none}
+
+/* castle */
+.i-castle{transition:filter .5s ease}
+.slide.st1 .i-castle{filter:grayscale(.85) brightness(.5)}
+.castle .bl{transition:opacity .4s ease}
+.slide.st1.castle .bl{opacity:.22}
+.stampwrap{position:absolute;left:110px;bottom:120px}
+.stampwrap[data-step]{transform:scale(1.5) rotate(6deg)}
+.stampwrap[data-step].on{transform:none}
+.kid{position:absolute;right:80px;top:96px;width:760px}
+.stamp{display:inline-block;font-family:Anton,Impact,sans-serif;font-size:150px;line-height:1;text-transform:uppercase;color:var(--red);border:10px solid var(--red);padding:10px 30px 16px;transform:rotate(-6deg);border-radius:12px;background:rgba(12,12,12,.82)}
+.why{list-style:none;font-size:46px;font-weight:700;line-height:1.5;text-shadow:0 2px 14px rgba(0,0,0,.9)}
+
+/* the real house */
+.hero .bg::after{background:linear-gradient(to top,rgba(0,0,0,.84) 0%,rgba(0,0,0,.4) 22%,rgba(0,0,0,0) 40%)}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
+.slide.active .kb{animation:kb 28s ease-out forwards}
+.dimblur{filter:blur(16px) brightness(.32);transform:scale(1.12)}
+
+/* inside */
+.inside{display:flex;gap:46px;margin-top:26px}
+.grid{display:grid;grid-template-columns:repeat(2,470px);grid-auto-rows:330px;gap:14px}
+.grid figure{position:relative;border-radius:14px;overflow:hidden;background-color:#222;background-size:cover;background-position:center}
+.grid figcaption{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 12px;font-size:22px;font-weight:650;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,0))}
+.facts{list-style:none;font-size:30px;line-height:1.32;flex:1}
+.facts li{padding:20px 0;border-bottom:1px solid var(--line)}
+.facts li:first-child{border:3px solid var(--yellow);border-radius:14px;padding:20px 22px;margin-bottom:6px}
+.facts b{color:#fff}
+
+/* money */
+.row3{display:flex;align-items:center;gap:24px;margin-top:42px}
+.stat{flex:1;background:var(--panel);border-radius:16px;padding:22px 28px 24px}
+.stat small{display:block;font-size:24px;color:var(--dim)}
+.stat b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:84px;line-height:1.12;margin:4px 0 2px}
+.stat em{font-size:21px;color:#9a9387;font-style:normal}
+.stat.hi{box-shadow:inset 0 0 0 3px var(--yellow)}
+.op{font-family:Anton,Impact,sans-serif;font-size:76px;color:var(--dim)}
+.barwrap{margin-top:64px}
+.barhead{font-size:28px;color:var(--dim);margin-bottom:12px}
+.barhead b{color:var(--ink)}
+.bar{display:flex;gap:2px;height:84px}
+.seg{display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#fff;min-width:0;overflow:hidden;transition:width .4s ease}
+.seg.a{background:var(--blue);border-radius:4px 0 0 4px}
+.seg.b{background:var(--orange);border-radius:0 4px 4px 0}
+.legend{display:flex;gap:56px;margin-top:16px;font-size:28px}
+.legend b{font-weight:800}
+.sw{display:inline-block;width:18px;height:18px;border-radius:4px;margin-right:10px;vertical-align:-1px}
+.sw.a{background:var(--blue)}.sw.b{background:var(--orange)}
+
+.rows{margin-top:26px;width:1120px}
+.r{display:flex;justify-content:space-between;align-items:baseline;font-size:38px;padding:15px 0;border-bottom:1px solid var(--line)}
+.r b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:52px}
+.r.tot{border-bottom:none;border-top:3px solid var(--ink);font-weight:800}
+.r.tot b{font-size:68px;color:var(--yellow)}
+.punch{margin-top:22px;font-size:40px;font-weight:700;line-height:1.3}
+.punch b{color:var(--yellow)}
+
+/* before and after */
+.ba{display:flex;align-items:center;gap:30px;margin-top:24px}
+.card{width:640px;border-radius:18px;overflow:hidden;background:var(--panel)}
+.card .ph{height:290px;background-position:center 55%;background-color:#333;background-size:cover}
+.card figcaption{padding:18px 26px 22px}
+.card small{display:block;font-size:20px;font-weight:800;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.card b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:56px;line-height:1.16;margin-top:4px}
+.card b.two{font-size:42px;line-height:1.22}
+.card span{display:block;font-size:26px;color:#d9d2c4;margin-top:4px}
+.card.after{box-shadow:0 0 0 4px var(--yellow)}
+.arrow{font-family:Anton,Impact,sans-serif;font-size:100px;color:var(--yellow);width:70px;text-align:center}
+.pts{list-style:none;margin-top:20px;font-size:30px;line-height:1.34}
+.pts li{padding-left:40px;position:relative;margin-top:10px}
+.pts li::before{content:"→";position:absolute;left:0;color:var(--yellow);font-weight:800}
+
+/* add it up */
+.sum{display:flex;gap:56px;margin-top:26px;align-items:stretch}
+.sum .rows{width:760px;margin-top:0}
+.sum .r{font-size:34px;padding:13px 0}
+.sum .r b{font-size:46px}
+.sum .r.tot b{font-size:52px;color:var(--ink)}
+.left{flex:1;background:var(--panel);border-radius:20px;padding:34px 40px;display:flex;flex-direction:column;justify-content:center}
+.left .lab{font-size:26px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--good)}
+.left.short .lab{color:var(--warn)}
+.left .num{font-family:Anton,Impact,sans-serif;font-size:190px;line-height:1.05}
+.left .per{font-size:34px;font-weight:700;margin-top:-6px}
+.left p{font-size:28px;color:#d9d2c4;margin-top:22px;line-height:1.35}
+
+/* fix my numbers */
+.fix{display:flex;gap:48px;margin-top:20px;align-items:stretch}
+.form{display:grid;grid-template-columns:1fr;gap:12px;width:540px;align-content:start}
+.form label{display:block;font-size:22px;color:var(--dim);cursor:default}
+.inp{display:flex;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:12px;margin-top:6px;padding:0 18px;font-size:36px;font-weight:700;cursor:text}
+.inp input{flex:1;min-width:0;width:100%;background:none;border:0;outline:0;color:var(--ink);font:inherit;padding:9px 6px;-moz-appearance:textfield}
+.inp input::-webkit-outer-spin-button,.inp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.inp:focus-within{border-color:var(--yellow)}
+.out{flex:1;background:var(--panel);border-radius:20px;padding:30px 44px 32px;cursor:default;display:flex;flex-direction:column;justify-content:center}
+.out .lab{font-size:25px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);line-height:1.3}
+.out .num{font-family:Anton,Impact,sans-serif;font-size:182px;line-height:1.1;color:var(--yellow);white-space:nowrap}
+.out .num.long{font-size:150px}
+.out .cmp{font-size:29px;font-weight:800;line-height:1.25}
+.out .cmp.up{color:var(--good)}
+.out p{font-size:26px;color:#d9d2c4;margin-top:8px;line-height:1.34}
+.out p.bankline{font-size:22px;color:var(--dim);margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.out p b{color:var(--ink)}
+.ok{color:var(--good);font-weight:800}.no{color:var(--warn);font-weight:800}
+.small{font-size:20px;color:#8f887c;margin-top:16px;line-height:1.4}
+
+/* boring */
+.bore{list-style:none;margin-top:18px;counter-reset:n}
+.bore li{counter-increment:n;position:relative;padding:17px 0 17px 78px;border-bottom:1px solid var(--line);font-size:29px;line-height:1.36;color:#ddd6c9}
+.bore li:last-child{border-bottom:none}
+.bore li::before{content:counter(n);position:absolute;left:0;top:14px;font-family:Anton,Impact,sans-serif;font-size:58px;line-height:1;color:var(--yellow)}
+.bore b{color:#fff}
+
+.hublink{position:absolute;right:80px;bottom:112px;background:var(--yellow);color:#111;font-weight:800;font-size:36px;line-height:1;padding:22px 38px;border-radius:999px;text-decoration:none;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.touch .hublink{font-size:46px;padding:30px 40px;bottom:118px}
+.credits{position:absolute;left:80px;right:80px;bottom:26px;font-size:15px;color:rgba(255,255,255,.62);line-height:1.4}
+
+/* controls */
+.nav{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:center;gap:8px;font-size:14px;color:#aaa;opacity:.4;transition:opacity .2s}
+.nav:hover{opacity:1}
+.nav button{width:34px;height:34px;border-radius:50%;border:1px solid #666;background:rgba(0,0,0,.55);color:#eee;font-size:20px;line-height:1;cursor:pointer}
+.touch .nav{opacity:.55;gap:8px;font-size:11px;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.touch .nav #pv,.touch .nav #nx{display:none}
+#fs{display:none;font-size:16px}
+.touch.fsok #fs{display:block;width:34px;height:34px}
+.touch.fsok.isfs #fs{display:none}
+.touch-only{display:none}.touch .touch-only{display:inline}.touch .kb-only{display:none}
+.fsbtn{display:none;position:absolute;left:50%;bottom:118px;transform:translateX(-50%);font:800 38px/1 system-ui,sans-serif;color:#111;background:var(--yellow);border:0;border-radius:999px;padding:22px 48px;cursor:pointer}
+.touch.fsok .fsbtn{display:block}
+.touch.fsok.isfs .fsbtn{display:none}
+.stp{flex:none;width:62px;height:48px;margin-left:8px;border-radius:10px;border:1px solid #5a5a5a;background:#333;color:var(--ink);font:700 34px/1 system-ui,sans-serif;cursor:pointer;-webkit-user-select:none;user-select:none}
+.stp:active{background:var(--yellow);color:#111}
+.touch .stp{width:112px;height:66px;font-size:44px}
+.touch .form{width:610px;gap:7px}
+.touch .form label{font-size:21px}
+.touch .inp{padding:0 6px 0 18px;margin-top:4px}
+.touch .inp input{padding:15px 6px}
+.touch .fix{gap:40px;margin-top:14px}
+.touch .small{margin-top:10px}
+#rot{display:none;position:fixed;inset:0;z-index:50;background:#0b0b0b;color:var(--ink);align-items:center;justify-content:center;flex-direction:column;gap:18px;text-align:center;padding:24px;font:800 26px/1.3 system-ui,sans-serif}
+#rot b{font-size:64px;line-height:1;color:var(--yellow)}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+.prog{position:fixed;left:0;right:0;bottom:0;height:4px;z-index:8;background:rgba(255,255,255,.08)}
+.prog i{display:block;height:100%;width:0;background:var(--yellow);transition:width .3s ease}
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide"><div class="bg"></div><div class="stage mid">
+  <span class="tag">Emergency family meeting</span>
+  <h1 class="h xl">We need to talk about where you all live.</h1>
+  <p class="sub">A short, loving, slightly rude presentation.</p>
+  <button type="button" class="fsbtn" id="fsBig">Tap here for full screen</button>
+  <p class="hint"><span class="kb-only">→ next &nbsp;·&nbsp; ← back &nbsp;·&nbsp; F for full screen</span><span class="touch-only">Tap = next &nbsp;·&nbsp; tap the left edge = back &nbsp;·&nbsp; or swipe</span></p>
+</div></section>
+
+<!-- 2 -->
+<section class="slide photo"><div class="bg i-cave"></div><div class="stage"><div class="bl">
+  <span class="tag">Exhibit A</span>
+  <h1 class="h">My brother’s apartment.</h1>
+  <div class="chips"><span>1 bedroom</span><span><i data-v="rentBro">$800</i> a month</span><span>Walls: original rock</span></div>
+  <p class="note">Artist’s impression. Barely.</p>
+</div></div></section>
+
+<!-- 3 -->
+<section class="slide photo"><div class="bg i-hut"></div><div class="stage"><div class="bl">
+  <span class="tag">Exhibit B</span>
+  <h1 class="h">Mom and my sister’s apartment.</h1>
+  <div class="chips"><span>3 bedrooms</span><span>1 bathroom</span><span><i data-v="rentMom">$1,400</i> a month</span></div>
+  <p class="note">Two adults. One shower. Good luck.</p>
+</div></div></section>
+
+<!-- 4 -->
+<section class="slide photo"><div class="bg i-farm"></div><div class="stage"><div class="bl">
+  <span class="tag">Exhibit C</span>
+  <h1 class="h">Grandma and Grandpa’s house.</h1>
+  <div class="chips"><span>2 bedrooms</span><span>1,484 square feet</span><span>Worth about <i data-v="gpValue">$296,700</i></span></div>
+  <p class="note">Honestly? Adorable. Hold that thought.</p>
+</div></div></section>
+
+<!-- 5 -->
+<section class="slide photo castle" data-steps="1"><div class="bg i-castle"></div><div class="stage">
+  <div class="bl"><h1 class="h">Now picture all of you living here.</h1></div>
+  <div class="stampwrap" data-step="1"><div class="stamp">Just kidding.</div></div>
+  <div class="kid" data-step="1">
+    <ul class="why"><li>No roof.</li><li>Those are stairs. There are more.</li><li>Grandma and Grandpa are done with stairs.</li></ul>
+  </div>
+</div></section>
+
+<!-- 6 -->
+<section class="slide photo hero" data-steps="1"><div class="bg i-hero kb"></div><div class="stage"><div class="bl" style="bottom:50px">
+  <h1 class="h l">But you could be living like this.</h1>
+  <div class="chips" data-step="1"><span>400 Old Reservoir, Berea</span><span>Sold in October for <i data-v="price">$517,000</i></span><span>3,480 square feet</span><span>4 bedrooms</span></div>
+</div></div></section>
+
+<!-- 7 -->
+<section class="slide"><div class="bg"></div><div class="stage pad">
+  <h2 class="h m">It has an inside, too.</h2>
+  <div class="inside">
+    <div class="grid">
+      <figure class="i-k"><figcaption>Kitchen</figcaption></figure>
+      <figure class="i-f"><figcaption>Great room with a fireplace</figcaption></figure>
+      <figure class="i-b"><figcaption>The first-floor bedroom</figcaption></figure>
+      <figure class="i-d"><figcaption>Its own bathroom</figcaption></figure>
+    </div>
+    <ul class="facts">
+      <li><b>Grandma and Grandpa get the first floor:</b> a big bedroom with its own full bathroom. No stairs, and nobody else uses it.</li>
+      <li>A separate half bathroom on the first floor for everyone else.</li>
+      <li>Upstairs: 3 bedrooms, 2 full bathrooms and a bonus room.</li>
+      <li>Finished basement, screened porch and a 3-car garage.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- 8 -->
+<section class="slide"><div class="bg i-hero dimblur"></div><div class="stage mid">
+  <h1 class="h xxl">But how,<br>you may ask?</h1>
+  <p class="sub">With math. Sorry.</p>
+</div></section>
+
+<!-- 9 -->
+<section class="slide"><div class="bg"></div><div class="stage pad">
+  <span class="tag">Step 1</span>
+  <h2 class="h m">Grandma and Grandpa’s house pays for <u data-v="pct">61%</u> of the new one.</h2>
+  <div class="row3">
+    <div class="stat"><small>Their house is worth about</small><b data-v="gpValue">$296,700</b><em>one website’s estimate</em></div>
+    <div class="op">−</div>
+    <div class="stat"><small data-v="sellLabel">Cost of selling it (about 7%)</small><b data-v="sell">$20,800</b><em>agents and fees</em></div>
+    <div class="op">=</div>
+    <div class="stat hi"><small>Goes into the new house</small><b data-v="down">$275,900</b><em>on day one</em></div>
+  </div>
+  <div class="barwrap">
+    <div class="barhead">The new house costs <b data-v="price">$449,900</b></div>
+    <div class="bar" id="bar" role="img" aria-label="How the new house gets paid for">
+      <div class="seg a" id="segA" style="width:61%"><span data-v="pct">61%</span></div>
+      <div class="seg b" id="segB" style="width:39%"><span data-v="loanPct">39%</span></div>
+    </div>
+    <div class="legend">
+      <span><i class="sw a"></i><b data-v="down">$275,900</b> paid by Grandma and Grandpa’s house</span>
+      <span><i class="sw b"></i><b data-v="loan">$174,000</b> borrowed from a bank</span>
+    </div>
+  </div>
+</div></section>
+
+<!-- 10 -->
+<section class="slide"><div class="bg"></div><div class="stage pad">
+  <span class="tag">Step 2</span>
+  <h2 class="h m">The whole house costs <u data-v="total">$2,438</u> a month.</h2>
+  <div class="rows">
+    <div class="r"><span>Payment on the bank loan</span><b data-v="pi">$1,182</b></div>
+    <div class="r"><span>Property tax and home insurance</span><b data-v="ti">$881</b></div>
+    <div class="r"><span>Repair fund, for when something breaks</span><b data-v="rep">$375</b></div>
+    <div class="r tot"><span>Everything, every month</span><b data-v="total">$2,438</b></div>
+  </div>
+  <p class="punch">Mom and my brother already pay <b data-v="rentBoth">$2,200</b> a month in rent.<br>For a hut and a cave.</p>
+</div></section>
+
+<!-- 11 -->
+<section class="slide"><div class="bg"></div><div class="stage pad">
+  <span class="tag">Step 3: who pays what</span>
+  <h2 class="h m" data-v="broHead">My brother: same $800. No more cave.</h2>
+  <div class="ba">
+    <figure class="card"><div class="ph i-cave"></div><figcaption><small>Today</small><b><i data-v="rentBro">$800</i> a month</b><span>A one-bedroom apartment</span></figcaption></figure>
+    <div class="arrow">→</div>
+    <figure class="card after"><div class="ph i-hero"></div><figcaption><small>New house</small><b><i data-v="payBro">$800</i> a month</b><span>A room in a 3,480 square foot house</span></figcaption></figure>
+  </div>
+  <ul class="pts">
+    <li>Your money goes into a house the family owns, not to a landlord.</li>
+    <li>You get a real kitchen, a fireplace, a screened porch and a 3-car garage.</li>
+  </ul>
+</div></section>
+
+<!-- 12 -->
+<section class="slide"><div class="bg"></div><div class="stage pad">
+  <span class="tag">Step 3: who pays what</span>
+  <h2 class="h m" data-v="momHead">Mom: same $1,400. My sister: $800. It was a good run.</h2>
+  <div class="ba">
+    <figure class="card"><div class="ph i-hut"></div><figcaption><small>Today</small><b class="two">Mom: <i data-v="rentMom">$1,400</i> a month<br>My sister: $0</b></figcaption></figure>
+    <div class="arrow">→</div>
+    <figure class="card after"><div class="ph i-hero"></div><figcaption><small>New house</small><b class="two">Mom: <i data-v="payMom">$1,400</i> a month<br>My sister: <i data-v="paySis">$800</i> a month</b></figcaption></figure>
+  </div>
+  <ul class="pts">
+    <li>Upstairs has two full bathrooms: one for Mom, one for my brother and sister to share.</li>
+    <li id="sisCheap">Sister: <i data-v="paySis">$800</i> is still less than a one-bedroom apartment in North Olmsted, which runs about $1,050.</li>
+  </ul>
+</div></section>
+
+<!-- 13 -->
+<section class="slide"><div class="bg"></div><div class="stage pad">
+  <span class="tag">Step 3: who pays what</span>
+  <h2 class="h m">Grandma and Grandpa: $0 a month. No stairs.</h2>
+  <div class="ba">
+    <figure class="card"><div class="ph i-farm"></div><figcaption><small>Today</small><b>Your own house</b><span>Worth about <i data-v="gpValue">$296,700</i></span></figcaption></figure>
+    <div class="arrow">→</div>
+    <figure class="card after"><div class="ph i-hero"></div><figcaption><small>New house</small><b>$0 a month</b><span>Your bedroom and bathroom on the first floor</span></figcaption></figure>
+  </div>
+  <ul class="pts">
+    <li>You put in the money from selling your house: about <i data-v="down">$275,900</i>.</li>
+    <li>You never get a monthly bill. Mom, my brother and my sister cover it.</li>
+  </ul>
+</div></section>
+
+<!-- 14 -->
+<section class="slide"><div class="bg"></div><div class="stage pad">
+  <span class="tag">Add it up</span>
+  <h2 class="h m" data-v="sumHead">There’s money left over every month.</h2>
+  <div class="sum">
+    <div class="rows">
+      <div class="r"><span>Mom</span><b data-v="payMom">$1,400</b></div>
+      <div class="r"><span>My brother</span><b data-v="payBro">$800</b></div>
+      <div class="r"><span>My sister</span><b data-v="paySis">$800</b></div>
+      <div class="r"><span>Grandma and Grandpa</span><b>$0</b></div>
+      <div class="r tot"><span>Coming in every month</span><b data-v="payIn">$3,000</b></div>
+      <div class="r" style="border-bottom:none"><span>The house costs</span><b data-v="total">$2,438</b></div>
+    </div>
+    <div class="left" id="leftBox">
+      <div class="lab" data-v="leftLab">✓ Left over</div>
+      <div class="num" data-v="left">$562</div>
+      <div class="per">a month</div>
+      <p data-v="leftNote">That’s $6,744 a year. Lower everyone’s share, or save it. Family vote.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 15 -->
+<section class="slide"><div class="bg"></div><div class="stage pad">
+  <span class="tag">Think I’m wrong?</span>
+  <h2 class="h m">Fix my numbers. Go ahead.</h2>
+  <div class="fix">
+    <div class="form">
+      <div><label>Grandma and Grandpa’s house is worth</label><div class="inp">$<input type="number" step="1000" data-k="gpValue"></div></div>
+      <div><label>Mom pays, per month</label><div class="inp">$<input type="number" step="50" data-k="payMom"></div></div>
+      <div><label>My brother pays, per month</label><div class="inp">$<input type="number" step="50" data-k="payBro"></div></div>
+      <div><label>My sister pays, per month</label><div class="inp">$<input type="number" step="50" data-k="paySis"></div></div>
+      <div><label>Interest rate on the bank loan</label><div class="inp"><input type="number" step="0.01" data-k="rate">%</div></div>
+    </div>
+    <div class="out">
+      <div class="lab">With these numbers, you can afford a house up to</div>
+      <div class="num" id="afford">$508,500</div>
+      <div class="cmp" id="cmp">▼ $8,500 less than the example house ($517,000)</div>
+      <p id="cmpNote">The example house fits, with room to spare.</p>
+      <p class="bankline">For a house at that price, a bank would want Mom, my brother and my sister to earn about <b id="needMax">$110,400</b> a year together. <span id="bank" class="ok">✓ That fits, even at my low guess of $40,000 each.</span></p>
+    </div>
+  </div>
+  <p class="small">Built in: 7% cost to sell the old house, a 30-year loan, tax and insurance at 2.35% of the price a year, and a 1% a year repair fund.</p>
+</div></section>
+
+<!-- 16 -->
+<section class="slide"><div class="bg"></div><div class="stage pad">
+  <span class="tag">Before anyone signs anything</span>
+  <h2 class="h m">The boring slide.</h2>
+  <ol class="bore">
+    <li><b>This house is an example, and it already sold.</b> It went for $517,000 in October 2026. Nothing with this exact layout is for sale today, but at least two sold this year near this price. We pick the real house together.</li>
+    <li><b>Write down who owns what.</b> Whose names are on the house, and what happens if someone moves out or gets married.</li>
+    <li><b>Grandma and Grandpa: talk to an elder-law attorney first.</b> That’s a lawyer for older people’s money and care. Putting your house money into a shared house can change whether Medicaid, the government program, would help pay for a nursing home later.</li>
+    <li><b>My numbers are estimates.</b> The house value is from one website, the loan rate is the national average from when I made this, and the rents and pay are my guesses.</li>
+  </ol>
+</div></section>
+
+<!-- 17 -->
+<section class="slide photo hero"><div class="bg i-hero kb"></div><div class="stage"><div class="bl" style="bottom:96px">
+  <h1 class="h xl">So. Who’s in?</h1>
+</div>
+<a class="hublink" href="../">What happens next →</a>
+<p class="credits">Photos: rock house by Mjr74 and log hut by SeppVei (public domain); red cottage by Lidingo (CC BY-SA 3.0); Dunnottar Castle by Andrewmckie (CC BY-SA 4.0); all from Wikimedia Commons. House photos are from the real-estate listing for 400 Old Reservoir, Berea. Headline font: Anton (SIL Open Font License).</p>
+</div></section>
+
+<div class="nav"><button id="fs" aria-label="Full screen">⛶</button><button id="pv" aria-label="Back">‹</button><span id="ct"></span><button id="nx" aria-label="Next">›</button></div>
+<div id="rot"><b>↻</b>Turn your phone sideways</div>
+<div class="prog"><i id="pg"></i></div>
+
+<script>
+(function(){
+  var S={gpValue:296700,gpOwed:0,price:517000,rate:7.21,rentMom:1400,rentBro:800,payMom:1400,payBro:800,paySis:800};
+  var STEP={gpValue:5000,payMom:100,payBro:100,paySis:100,rate:0.25};
+  var SELL=0.07,TAXINS=0.0235,REPAIR=0.01,N=360;
+  function r100(n){return Math.round(n/100)*100}
+  function d(n){return '$'+Math.round(Math.abs(n)).toLocaleString('en-US')}
+  function calc(){
+    var D=Math.max(0,r100(S.gpValue*(1-SELL)-S.gpOwed)),down=Math.min(S.price,D);
+    var loan=S.price-down,i=S.rate/1200,f=i>0?i/(1-Math.pow(1+i,-N)):1/N,k=(TAXINS+REPAIR)/12;
+    var pi=Math.round(loan*f);
+    var ti=Math.round(S.price*TAXINS/12),rep=Math.round(S.price*REPAIR/12);
+    var total=pi+ti+rep,payIn=S.payMom+S.payBro+S.paySis;
+    var P=(payIn+D*f)/(f+k);if(P<D)P=payIn/k;
+    var afford=Math.floor(P/100)*100;
+    var needMax=r100((Math.max(0,afford-D)*f+afford*TAXINS/12)*12/0.28);
+    return {down:down,loan:loan,pi:pi,ti:ti,rep:rep,total:total,payIn:payIn,left:payIn-total,afford:afford,needMax:needMax,
+      sell:Math.max(0,S.gpValue-down),pct:S.price>0?Math.round(down/S.price*100):0};
+  }
+  var shown=null,raf=0;
+  function setAfford(v){
+    var el=document.getElementById('afford');el.classList.toggle('long',d(v).length>8);
+    if(shown===null||!window.requestAnimationFrame){shown=v;el.textContent=d(v);return;}
+    var from=shown,t0=null;cancelAnimationFrame(raf);
+    function tick(t){
+      if(t0===null)t0=t;var q=Math.min(1,(t-t0)/350);
+      shown=from+(v-from)*(1-Math.pow(1-q,3));el.textContent=d(r100(shown));
+      if(q<1)raf=requestAnimationFrame(tick);else{shown=v;el.textContent=d(v);}
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  function same(pay,rent){
+    if(pay===rent)return 'same '+d(pay)+'.';
+    return d(pay-rent)+(pay<rent?' less':' more')+' a month.';
+  }
+  function render(){
+    var c=calc(),ok=c.left>=0,near=!ok&&c.left>-150,each=Math.ceil(-c.left/3);
+    var m={
+      gpValue:d(S.gpValue),price:d(S.price),rentMom:d(S.rentMom),rentBro:d(S.rentBro),rentBoth:d(S.rentMom+S.rentBro),
+      payMom:d(S.payMom),payBro:d(S.payBro),paySis:d(S.paySis),payIn:d(c.payIn),
+      down:d(c.down),loan:d(c.loan),sell:d(c.sell),pct:c.pct+'%',loanPct:(100-c.pct)+'%',
+      pi:d(c.pi),ti:d(c.ti),rep:d(c.rep),total:d(c.total),left:d(c.left),
+      sellLabel:S.gpOwed>0?'Selling costs (about 7%) and what’s still owed':'Cost of selling it (about 7%)',
+      broHead:'My brother: '+same(S.payBro,S.rentBro)+' No more cave.',
+      momHead:'Mom: '+same(S.payMom,S.rentMom)+' My sister: '+(S.paySis>0?d(S.paySis)+'. It was a good run.':'still free. Somehow.'),
+      sumHead:ok?(c.left>=100?'There’s money left over every month.':'It adds up, with a little to spare.'):(near?'It comes out almost even.':'The example house is a stretch.'),
+      leftLab:ok?'✓ Left over':'! Short by',
+      leftNote:ok?'That’s '+d(c.left*12)+' a year. Lower everyone’s share, or save it. Family vote.'
+                 :(near?'About '+d(each)+' more a month from each of the three covers it.':'At these numbers, a house up to '+d(c.afford)+' fits instead.')
+    };
+    [].forEach.call(document.querySelectorAll('[data-v]'),function(e){var k=e.getAttribute('data-v');if(k in m)e.textContent=m[k];});
+    document.getElementById('segA').style.width=c.pct+'%';
+    document.getElementById('segB').style.width=(100-c.pct)+'%';
+    document.getElementById('segA').title=m.down+' paid by Grandma and Grandpa’s house ('+m.pct+')';
+    document.getElementById('segB').title=m.loan+' borrowed from a bank ('+m.loanPct+')';
+    document.getElementById('leftBox').classList.toggle('short',!ok);
+    document.getElementById('sisCheap').style.display=(S.paySis>0&&S.paySis<1050)?'':'none';
+    setAfford(c.afford);
+    var diff=c.afford-S.price,cmp=document.getElementById('cmp'),note=document.getElementById('cmpNote');
+    if(diff>=0){cmp.className='cmp up';cmp.textContent='▲ '+d(diff)+' more than the example house ('+d(S.price)+')';note.textContent='The example house fits, with room to spare.';}
+    else{cmp.className='cmp';cmp.textContent='▼ '+d(diff)+' less than the example house ('+d(S.price)+')';
+      note.textContent=near?'Close. About '+d(each)+' more a month from each of you gets there.':(c.afford>=350000?'A smaller house than the example, but still a real house.':'I only looked at houses from $350,000 up, so I’d look again at this price.');}
+    document.getElementById('needMax').textContent=d(c.needMax);
+    var b=document.getElementById('bank');
+    if(c.needMax<=120000){b.className='ok';b.textContent='✓ That fits, even at my low guess of $40,000 each.';}
+    else if(c.needMax<=180000){b.className='no';b.textContent='! That only fits if you earn near the top of my guess, $60,000 each.';}
+    else{b.className='no';b.textContent='! That is more than my guess of $40,000 to $60,000 each.';}
+  }
+  [].forEach.call(document.querySelectorAll('input[data-k]'),function(inp){
+    var k=inp.getAttribute('data-k');inp.value=S[k];
+    inp.setAttribute('inputmode','decimal');
+    inp.addEventListener('input',function(){var v=parseFloat(inp.value);S[k]=isFinite(v)&&v>=0?v:0;render();});
+    inp.addEventListener('blur',function(){try{window.scrollTo(0,0);}catch(e){}});
+    [-1,1].forEach(function(dir){
+      var b=document.createElement('button');b.type='button';b.className='stp';b.textContent=dir<0?'−':'+';
+      b.setAttribute('aria-label',(dir<0?'Lower':'Raise')+' this number');
+      b.addEventListener('click',function(e){e.stopPropagation();var v=S[k]+dir*STEP[k];if(k==='rate')v=Math.round(v*100)/100;S[k]=Math.max(0,v);inp.value=S[k];render();});
+      inp.parentNode.appendChild(b);
+    });
+  });
+
+  var slides=[].slice.call(document.querySelectorAll('.slide')),cur=0,step=0;
+  function maxStep(s){return +(s.getAttribute('data-steps')||0)}
+  function show(){
+    slides.forEach(function(s,i){
+      s.classList.toggle('active',i===cur);
+      s.classList.remove('st0','st1','st2');
+      if(i===cur)s.classList.add('st'+step);
+    });
+    [].forEach.call(slides[cur].querySelectorAll('[data-step]'),function(e){e.classList.toggle('on',+e.getAttribute('data-step')<=step);});
+    document.getElementById('ct').textContent=(cur+1)+' / '+slides.length;
+    document.getElementById('pg').style.width=(cur/(slides.length-1)*100)+'%';
+    try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+  }
+  function next(){if(step<maxStep(slides[cur]))step++;else if(cur<slides.length-1){cur++;step=0;}show();}
+  function prev(){if(step>0)step--;else if(cur>0){cur--;step=maxStep(slides[cur]);}show();}
+  function fit(){document.documentElement.style.setProperty('--s',Math.min(window.innerWidth/1600,window.innerHeight/900));}
+  document.addEventListener('keydown',function(e){
+    if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Escape'||e.key==='Enter')e.target.blur();return;}
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Enter'){e.preventDefault();next();}
+    else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();prev();}
+    else if(k==='Home'){cur=0;step=0;show();}
+    else if(k==='End'){cur=slides.length-1;step=0;show();}
+    else if(k==='f'||k==='F'){
+      fsToggle();
+    }
+  });
+  var root=document.documentElement,touch=false,swiped=0,t0=null;
+  try{touch=window.matchMedia('(pointer:coarse)').matches;}catch(e){}
+  if(touch)root.classList.add('touch');
+  var fsOK=!!(root.requestFullscreen||root.webkitRequestFullscreen)&&(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+  if(fsOK)root.classList.add('fsok');
+  function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement;}
+  function fsToggle(){
+    try{
+      if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+      var r=(root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+      var lock=function(){try{if(touch&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});}catch(e){}};
+      if(r&&r.then)r.then(lock).catch(function(){});else lock();
+    }catch(err){}
+  }
+  function fsChange(){root.classList.toggle('isfs',!!fsEl());setTimeout(fit,200);}
+  document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange);
+  var wl=null;
+  function awake(){try{if(touch&&navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(function(l){wl=l;l.addEventListener('release',function(){wl=null;});}).catch(function(){});}catch(e){}}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')awake();});
+  document.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1||e.target.closest('.form,.out,.nav,a,button')){t0=null;return;}
+    t0={x:e.touches[0].clientX,y:e.touches[0].clientY};
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    awake();if(!t0)return;
+    var t=e.changedTouches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y;t0=null;
+    if(Math.abs(dx)>60&&Math.abs(dx)>1.5*Math.abs(dy)){swiped=Date.now();if(dx<0)next();else prev();}
+  },{passive:true});
+  document.addEventListener('click',function(e){
+    awake();
+    if(e.target.closest('.form,.out,.nav,a,button'))return;
+    if(Date.now()-swiped<450)return;
+    if(touch&&e.clientX<window.innerWidth*0.16){prev();return;}
+    next();
+  });
+  document.getElementById('fs').addEventListener('click',fsToggle);
+  document.getElementById('fsBig').addEventListener('click',fsToggle);
+  document.getElementById('nx').addEventListener('click',next);
+  document.getElementById('pv').addEventListener('click',prev);
+  window.addEventListener('resize',fit);
+  window.addEventListener('orientationchange',function(){setTimeout(fit,250);setTimeout(fit,700);});
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('../sw.js').catch(function(){});}
+  var h=parseInt((location.hash||'').slice(1),10);
+  if(h>=1&&h<=slides.length)cur=h-1;
+  fit();render();show();
+})();
+</script>
+</body>
+</html>
