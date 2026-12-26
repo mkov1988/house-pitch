@@ -103,10 +103,12 @@
   // Ask AI. One tap opens a free chatbot in a new tab with the question, a few rules and the family plan
   // already typed in. The first entry is the main button; the others are offered if it does not start.
   // "max" is how many characters of prompt each one takes reliably through a link.
+  // "tap" is the one button a backup makes the reader press before it answers.
+  // Checked by hand in a desktop browser on 26 December 2026: ChatGPT sent and answered by itself, signed out.
   var AI = [
     { name: 'ChatGPT', pre: 'https://chatgpt.com/?q=', post: '', max: 1900 },
-    { name: 'Google', pre: 'https://www.google.com/search?udm=50&q=', post: '', max: 1200 },
-    { name: 'Duck.ai', pre: 'https://duckduckgo.com/?q=', post: '&ia=chat&bang=true', max: 1900 }
+    { name: 'Duck.ai', pre: 'https://duckduckgo.com/?q=', post: '&ia=chat&bang=true', max: 1900, tap: 'Ask' },
+    { name: 'Google', pre: 'https://www.google.com/search?udm=50&q=', post: '', max: 1200, tap: 'Yes, continue' }
   ];
   var RULES = 'Answer like a patient friend who knows real estate. Use plain words and short numbered steps, and explain any jargon. Give the answer first and do not ask me questions back. If it is a legal, tax or loan decision, say which professional should confirm it.';
   var PLAN = 'My family is pooling money to buy one house near Cleveland, Ohio, for about $500,000. My grandparents sell their house and that money is the down payment, more than half the price. My mom and her two adult children take the loan for the rest and split about $3,000 a month. Two of us rent and must not give lease notice until the new house is under contract. The grandparents see an elder-law attorney before any money moves. One real-estate agent handles both the sale and the purchase.';
@@ -140,7 +142,9 @@
     b.textContent = AI[0].name + ' opened in a new tab';
     p.appendChild(b); p.appendChild(d.createTextNode(' and should start answering by itself. If your question is sitting there unsent, tap the send arrow.'));
     box.appendChild(p);
-    var p2 = d.createElement('p'); p2.textContent = 'Nothing there? Try another one, or copy your question and paste it into any chatbot:'; box.appendChild(p2);
+    var hints = [];
+    for (var j = 1; j < AI.length; j++) hints.push('On ' + AI[j].name + ', tap \u201c' + AI[j].tap + '\u201d.');
+    var p2 = d.createElement('p'); p2.textContent = 'Nothing there? Try another one. ' + hints.join(' ') + ' Or copy your question and paste it into any chatbot.'; box.appendChild(p2);
     var row = d.createElement('p');
     for (var i = 1; i < AI.length; i++) {
       var a = d.createElement('a'); a.className = 'alt'; a.target = '_blank'; a.rel = 'noopener noreferrer';
