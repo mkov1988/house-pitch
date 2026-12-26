@@ -99,7 +99,8 @@ def loan_trio(key, pays, has_lease):
 
     s.append(step(
         'agent', 'Help pick the agent', 'One week · Everyone',
-        """<p>Use <a href="agent.html">the Pick an agent page</a>: three agents, the same ten questions, one scorecard.
+        """<p>Use <a href="agent.html">the Pick an agent page</a>. My pick and a runner-up are at the top, and the choice is yours:
+        three agents, the same ten questions, one scorecard.
         One agent should handle both the sale of Grandma and Grandpa's house and the purchase of the new one.</p>
         <p>Your agent will ask you to sign a <b>buyer agreement</b> before touring homes. It says what the agent
         gets paid and for how long you are tied to them. Read the length and how to cancel before you sign.</p>""",
@@ -232,7 +233,7 @@ GRANDPARENTS = [
          done='The folder exists, and someone else in the family knows where it is.'),
 
     step('agents', 'Meet three agents at your house', 'Three visits, about an hour each · The family runs them',
-         """<p>The family asks the questions from <a href="agent.html">the Pick an agent page</a>. Your part is easy:
+         """<p>The family asks the questions from <a href="agent.html">the Pick an agent page</a>, where I have suggested who to invite first. Your part is easy:
          walk each agent through the house, tell them what you have fixed, and listen to the price they suggest.</p>
          <div class="warn"><b>Don't sign anything at a first visit.</b> A good agent will wait a few days.</div>""",
          done='The family has picked one agent.'),

@@ -286,6 +286,17 @@ ol.plan li::before{content:counter(p);position:absolute;left:0;top:0;width:42px;
 .after .alt{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;margin:4px 8px 4px 0;border:1px solid var(--ink);border-radius:999px;background:#fff;text-decoration:none;font-weight:700}
 .toc{display:flex;flex-wrap:wrap;gap:8px;margin:1.2em 0}
 .toc a{padding:7px 14px;border:1px solid var(--ink);border-radius:999px;text-decoration:none;font-size:.9em;font-weight:600;background:var(--card)}
+.pick{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:18px;margin:0 6px 1.4em 0;box-shadow:6px 6px 0 var(--ink)}
+.runner{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
+.pick h3,.runner h3{font-family:var(--head);font-weight:400;text-transform:uppercase;font-size:32px;line-height:1.05;margin:0 0 4px}
+.runner h3{font-size:26px}
+.where{color:var(--dim);font-weight:700;margin:0 0 .8em}
+.pick li{margin:.55em 0}
+.reach{display:flex;flex-wrap:wrap;gap:8px;margin:1em 0 .7em}
+.reach a{display:block;max-width:100%;min-height:44px;padding:10px 16px;line-height:1.4;border:1px solid var(--ink);border-radius:22px;background:#fff;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.reach a:first-child{background:var(--yellow);border-width:2px;font-weight:800}
+.pick>:last-child,.runner>:last-child{margin-bottom:0}
+.nw{white-space:nowrap}
 .option,.who,.cost,.phase{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
 .option>:last-child,.who>:last-child,.cost>:last-child,.phase>:last-child{margin-bottom:0}
 .option p,.who p,.phase p{margin-bottom:.5em}
@@ -328,7 +339,8 @@ footer{max-width:740px;margin:0 auto;padding:22px 18px 44px;border-top:2px solid
   .top{border:0;padding:0 0 8pt}
   main,footer{max-width:none;padding-left:0;padding-right:0}
   .person,.next{box-shadow:none}
-  .step,.option,.who,.cost,.phase,.person,.say,.warn,.tip{break-inside:avoid}
+  .step,.option,.who,.cost,.phase,.person,.say,.warn,.tip,.pick,.runner{break-inside:avoid}
+  .pick{box-shadow:none}
   h2{break-after:avoid}
   a{text-decoration:none}
   main a[href^="http"]::after{content:" (" attr(href) ")";font-size:.85em;word-break:break-all}
