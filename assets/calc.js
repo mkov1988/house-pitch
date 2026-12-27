@@ -3,9 +3,10 @@
 (function (root) {
   'use strict';
   var MONTHS = 360;      // a 30-year loan
+  var YEARS = 30;
   var TAXINS = 0.0235;   // property tax and insurance: share of the price per year (same as the slideshow)
   var REPAIR = 0.01;     // repair fund: share of the price per year (same as the slideshow)
-  var PAYERS = ['mom', 'bro', 'sis'];
+  var PAYERS = ['mom', 'bro', 'sis'], EVERYONE = ['gp', 'mom', 'bro', 'sis'];
 
   function clamp(v, lo, hi) { v = +v; if (!isFinite(v)) v = lo; return Math.min(hi, Math.max(lo, v)); }
 
@@ -26,8 +27,7 @@
     return {
       price: price, down: down, loan: loan, i: i, f: f, pi: pi, bal: bal, cumP: cumP, cumI: cumI,
       ti: ti, rep: rep, need: pi + ti + rep, pay: pay, payIn: payIn, share: share,
-      grow: clamp(S.grow, -50, 50) / 100, sell: clamp(S.sell, 0, 100) / 100,
-      rule: S.rule === 'back' || S.rule === 'share' ? S.rule : 'bought', gpPct: clamp(S.gpPct, 0, 100) / 100
+      grow: clamp(S.grow, -50, 50) / 100, sell: clamp(S.sell, 0, 100) / 100
     };
   }
 
@@ -42,24 +42,38 @@
   }
 
   // Who gets what out of a house worth `worth` (selling costs already taken off, if it is being sold)
-  // while the bank is still owed `owed`.
+  // while the bank is still owed `owed`. Each side owns the part of the house its money paid for:
+  // Grandma and Grandpa the part their house money bought, the three who pay the loan the rest,
+  // less what the bank is still owed, split by what each one pays a month.
   function split(M, worth, owed) {
-    var left = worth - owed, gp, rest, frac;
-    if (M.rule === 'back') {            // Grandma and Grandpa get their money back first
-      gp = Math.min(Math.max(left, 0), M.down); rest = Math.max(0, left - gp);
-    } else if (M.rule === 'share') {    // Grandma and Grandpa own a set share of what the family owns
-      left = Math.max(0, left); gp = left * M.gpPct; rest = left - gp;
-    } else {                            // each side owns the part of the house it bought
-      frac = M.price > 0 ? M.down / M.price : 0;
-      gp = frac * worth; rest = (1 - frac) * worth - owed;
-      if (rest < 0) { gp = Math.max(0, gp + rest); rest = 0; }
-    }
-    var out = { gp: gp, rest: rest, left: Math.max(0, left) };
+    var frac = M.price > 0 ? M.down / M.price : 0, gp = frac * worth, rest = (1 - frac) * worth - owed;
+    if (rest < 0) { gp = Math.max(0, gp + rest); rest = 0; }
+    var out = { gp: gp, rest: rest, left: Math.max(0, worth - owed) };
     PAYERS.forEach(function (k) { out[k] = rest * M.share[k]; });
     return out;
   }
 
-  var api = { model: model, at: at, split: split };
+  // Every year of the loan at once, for the charts: what each person gets back from a sale in that year,
+  // and where an average month's loan payment goes.
+  function curve(M) {
+    var out = { back: { gp: [], mom: [], bro: [], sis: [] }, prin: [], int: [] }, y, a, s;
+    for (y = 1; y <= YEARS; y++) {
+      a = at(M, y); s = split(M, a.value * (1 - M.sell), a.owed);
+      out.back.gp.push(s.gp); out.back.mom.push(s.mom); out.back.bro.push(s.bro); out.back.sis.push(s.sis);
+      out.prin.push(a.mPrin); out.int.push(a.mInt);
+    }
+    return out;
+  }
+
+  // Someone moves out and the ones staying buy that person's part (`stake`), paid out evenly over `years` years.
+  function buyout(M, who, stake, years) {
+    var before = 0;
+    PAYERS.forEach(function (k) { if (k !== who) before += M.pay[k]; });
+    var perMonth = stake > 0 && years > 0 ? stake / (12 * years) : 0;
+    return { stake: Math.max(0, stake), perMonth: perMonth, before: before, house: M.need, after: M.need + perMonth };
+  }
+
+  var api = { model: model, at: at, split: split, curve: curve, buyout: buyout };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.HouseCalc = api;
 
@@ -67,7 +81,8 @@
   var d = root.document, box = d && d.getElementById('calcbox');
   if (!box) return;
   var NAME = { gp: 'Grandma and Grandpa', mom: 'Mom', bro: 'Brother', sis: 'Sister' };
-  var DEF = { 'c-mom': 1400, 'c-bro': 800, 'c-sis': 800, 'c-rate': 7.21, 'c-price': 508500, 'c-down': 275900, 'c-grow': 3, 'c-sell': 7, 'c-gp': 50, 'c-years': 5 };
+  var DEF = { 'c-mom': 1400, 'c-bro': 800, 'c-sis': 800, 'c-rate': 7.21, 'c-price': 508500, 'c-down': 275900, 'c-grow': 3, 'c-sell': 7 };
+  var year = 5;
   function $(id) { return d.getElementById(id); }
   function each(sel, fn) { [].forEach.call(box.querySelectorAll(sel), fn); }
   var DOLLARS = { 'c-mom': 1, 'c-bro': 1, 'c-sis': 1, 'c-price': 1, 'c-down': 1 };
@@ -83,145 +98,256 @@
   function yrs(y) { return y + (y === 1 ? ' year' : ' years'); }
   function tidy(n) { return String(Math.round(n * 100) / 100); }
   function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function p(host, text, cls) { var e = el('p', cls, text); host.appendChild(e); return e; }
-  function line(host, label, figure, cls) { var li = el('li', cls); li.appendChild(el('span', '', label)); li.appendChild(el('b', '', figure)); host.appendChild(li); }
-  function note(host, cls, strong, text) { var w = el('div', cls); w.appendChild(el('b', '', strong + ' ')); w.appendChild(d.createTextNode(text)); host.appendChild(w); }
   function list(names) { return names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]; }
-
-  // One bar row: its figure, how full the bar is, and what the pop-up says.
-  function setRow(row, text, amount, max, tip) {
-    row.querySelector('.cl b').textContent = text;
-    var w = max > 0 ? Math.max(0, Math.min(1, amount / max)) : 0;
-    row.querySelector('.ctrack i').style.width = (amount > 0.5 ? Math.max(w * 100, 0.8) : 0) + '%';
-    row.setAttribute('data-tipb', text);
-    row.setAttribute('data-tip', tip);
+  function line(host, label, figure, sw, tag) {
+    var li = el('li'), s = el('span');
+    if (sw) s.appendChild(el('i', 'sw ' + sw));
+    s.appendChild(d.createTextNode(label));
+    if (tag) { s.appendChild(d.createTextNode(' ')); s.appendChild(el('em', '', tag)); }
+    li.appendChild(s); li.appendChild(el('b', '', figure)); host.appendChild(li);
+  }
+  // Whole dollars that still add up to the rounded total: the biggest leftovers get the spare dollars.
+  function whole(parts) {
+    var sum = 0, fl = parts.map(function (v) { sum += v; return Math.floor(v); }), spare = Math.round(sum), i;
+    fl.forEach(function (v) { spare -= v; });
+    var order = parts.map(function (v, k) { return k; }).sort(function (a, b) { return (parts[b] - fl[b]) - (parts[a] - fl[a]); });
+    for (i = 0; i < spare && i < order.length; i++) fl[order[i]]++;
+    return fl;
+  }
+  // One month of one person's payment in year y: pay-down, interest, tax and insurance, repair fund.
+  function monthParts(M, C, who, y) {
+    var sh = M.share[who];
+    return [C.prin[y - 1] * sh, C.int[y - 1] * sh, M.ti * sh, M.rep * sh];
   }
 
-  function partOne(M, A, y) {
+  // ---------- the pop-up: a few short lines beside the pointer; everything in it is also on the page ----------
+  var tip = el('div', 'ctip'); tip.hidden = true; box.appendChild(tip);
+  function hideTip() { tip.hidden = true; }
+  function tipAt(lines, cx, cy, side) {
+    tip.textContent = '';
+    lines.forEach(function (t, i) { tip.appendChild(el(i ? 'span' : 'b', '', t)); });
+    tip.hidden = false;
+    var br = box.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, x = cx - br.left + side;
+    if (x + w > br.width - 4) x = side ? cx - br.left - w - side : br.width - w - 4;
+    tip.style.left = Math.max(4, x) + 'px';
+    tip.style.top = Math.max(0, cy - br.top - h - 8) + 'px';
+  }
+
+  // ---------- line charts ----------
+  var NS = 'http://www.w3.org/2000/svg';
+  function sv(tag, attrs, text) { var e = d.createElementNS(NS, tag), k; for (k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  function niceTop(max) {
+    if (!(max > 1)) return { top: 100, step: 50 };
+    var raw = max / 3, pow = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), m = raw / pow;
+    var step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * pow;
+    return { top: Math.ceil(max / step - 1e-9) * step, step: step };
+  }
+  function axis(n) { return n >= 1e6 ? '$' + tidy(n / 1e6) + 'M' : n >= 10000 ? '$' + tidy(n / 1000) + 'k' : money(Math.round(n)); }
+
+  // o: { series: [{ cls: 'own' | 'oth', v: [30 numbers] }], ref: text for a dashed line at $0 (or none),
+  //      sel: the picked year, selText: figure printed over the picked year (or none),
+  //      label: the chart read aloud, tip: function (year) -> lines for the pop-up }
+  function draw(host, o) {
+    var W = host.clientWidth, H = 210;
+    host._c = null;
+    if (!(W > 0)) return;
+    var max = 0;
+    o.series.forEach(function (s) { s.v.forEach(function (v) { if (v > max) max = v; }); });
+    var nt = niceTop(max), top = nt.top, ticks = [], t, widest = 0;
+    for (t = 0; t <= top + 1e-6; t += nt.step) { ticks.push(t); widest = Math.max(widest, axis(t).length); }
+    var L = Math.max(30, Math.round(widest * 7 + 10)), R = 16, T = 26, B = 40, pw = W - L - R, ph = H - T - B;
+    function X(y) { return L + (y - 1) / (YEARS - 1) * pw; }
+    function Y(v) { return T + ph - (top > 0 ? v / top : 0) * ph; }
+    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.label });
+    ticks.forEach(function (v) {
+      if (v > 0 || !o.ref) svg.appendChild(sv('line', { 'class': 'grid', x1: L, x2: W - R, y1: Y(v), y2: Y(v) }));
+      svg.appendChild(sv('text', { x: L - 8, y: Y(v) + 4, 'text-anchor': 'end' }, axis(v)));
+    });
+    [1, 5, 10, 15, 20, 25, 30].forEach(function (yy) {
+      if (yy !== o.sel && Math.abs(X(yy) - X(o.sel)) >= 18) svg.appendChild(sv('text', { x: X(yy), y: T + ph + 18, 'text-anchor': 'middle' }, String(yy)));
+    });
+    svg.appendChild(sv('text', { 'class': 'yr', x: X(o.sel), y: T + ph + 18, 'text-anchor': 'middle' }, String(o.sel)));
+    svg.appendChild(sv('text', { x: L + pw / 2, y: H - 4, 'text-anchor': 'middle' }, 'Years after you move in'));
+    if (o.ref) svg.appendChild(sv('line', { 'class': 'ref', x1: L, x2: W - R, y1: Y(0), y2: Y(0) }));
+    svg.appendChild(sv('line', { 'class': 'pick', x1: X(o.sel), x2: X(o.sel), y1: T - 5, y2: T + ph }));
+    o.series.forEach(function (s) {
+      var path = s.v.map(function (v, i) { return (i ? 'L' : 'M') + X(i + 1).toFixed(1) + ' ' + Y(v).toFixed(1); }).join('');
+      svg.appendChild(sv('path', { 'class': 'ln l-' + s.cls, d: path }));
+    });
+    if (o.ref) svg.appendChild(sv('text', { 'class': 'reft', x: W - R, y: Y(0) - 7, 'text-anchor': 'end' }, o.ref));
+    var hov = sv('g', { visibility: 'hidden' });
+    hov.appendChild(sv('line', { 'class': 'hov', y1: T, y2: T + ph }));
+    o.series.forEach(function (s) { hov.appendChild(sv('circle', { 'class': 'dot d-' + s.cls, r: 4 })); });
+    svg.appendChild(hov);
+    o.series.forEach(function (s) { svg.appendChild(sv('circle', { 'class': 'dot d-' + s.cls, r: 5, cx: X(o.sel), cy: Y(s.v[o.sel - 1]) })); });
+    if (o.selText) {
+      // The figure sits on top of the picked year's line, above the plot, where no line can run through it.
+      var half = o.selText.length * 4.2 + 2;
+      svg.appendChild(sv('text', { 'class': 'val', x: Math.max(L + half - 12, Math.min(X(o.sel), W - half - 2)), y: T - 10, 'text-anchor': 'middle' }, o.selText));
+    }
+    host.textContent = ''; host.appendChild(svg);
+    host._c = { o: o, X: X, Y: Y, L: L, pw: pw, W: W, hov: hov };
+  }
+  function yearAt(host, clientX) {
+    var c = host._c, r = host.getBoundingClientRect(), x = (clientX - r.left) * (c.W / r.width);
+    return Math.round(clamp(1 + (x - c.L) / c.pw * (YEARS - 1), 1, YEARS));
+  }
+  each('.cchart', function (host) {
+    host.addEventListener('pointermove', function (e) {
+      var c = host._c;
+      if (!c || e.pointerType !== 'mouse') return;
+      var yy = yearAt(host, e.clientX), kids = c.hov.childNodes, r = host.getBoundingClientRect(), k = r.width / c.W;
+      kids[0].setAttribute('x1', c.X(yy)); kids[0].setAttribute('x2', c.X(yy));
+      c.o.series.forEach(function (s, i) { kids[i + 1].setAttribute('cx', c.X(yy)); kids[i + 1].setAttribute('cy', c.Y(s.v[yy - 1])); });
+      c.hov.setAttribute('visibility', 'visible');
+      var high = c.o.series.reduce(function (a, s) { return Math.max(a, s.v[yy - 1]); }, 0);
+      tipAt(c.o.tip(yy), r.left + c.X(yy) * k, r.top + c.Y(high) * k, 14);
+    });
+    host.addEventListener('pointerleave', function () { if (host._c) host._c.hov.setAttribute('visibility', 'hidden'); hideTip(); });
+    host.addEventListener('click', function (e) { if (!host._c) return; year = yearAt(host, e.clientX); hideTip(); render(); });
+  });
+
+  // ---------- part 1: the house is sold ----------
+  // The figures as printed: rounded, and made to add up, so the table matches the sentence above it.
+  function saleShown(M, A, sold) {
+    var price = rb(A.value), cost = rb(A.value * M.sell), owed = rb(A.owed), out = { price: price, cost: cost, owed: owed, left: Math.max(0, price - cost - owed) };
+    PAYERS.forEach(function (k) { out[k] = Math.min(rb(sold[k]), out.left); });
+    out.gp = Math.max(0, out.left - out.mom - out.bro - out.sis);
+    return out;
+  }
+
+  function partSale(M, A, y, sold, shown, C) {
+    var g = M.grow * 100, frac = M.price > 0 ? M.down / M.price : 0;
+    $('c-sale').textContent = 'After ' + yrs(y) + ' the house sells for about ' + money(shown.price) +
+      (g > 0 ? ', if it gains ' + tidy(g) + '% a year' : g < 0 ? ', if it loses ' + tidy(-g) + '% a year' : ', if its price never moves') +
+      '. Selling costs take ' + money(shown.cost) + (shown.owed > 0 ? ' and the bank is still owed ' + money(shown.owed) + '. ' : ' and the bank is already paid off. ') +
+      (shown.left > 0 ? 'That leaves ' + money(shown.left) + ' for the family.' : 'That leaves nothing to split.');
+    EVERYONE.forEach(function (k) {
+      var tr = $('c-row-' + k);
+      tr.cells[1].textContent = big(k === 'gp' ? M.down : M.pay[k] * 12 * y);
+      tr.cells[2].textContent = money(shown[k]);
+    });
+    $('c-how-1').textContent = 'Grandma and Grandpa\u2019s ' + big(M.down) + ' paid for ' + pct(frac) + ' of the house, so ' + pct(frac) +
+      ' of a sale is theirs. The rest, after the bank is paid, goes to Mom, Brother and Sister, by how much each one pays a month.';
+    var back = shown.mom + shown.bro + shown.sis, paidIn = M.payIn * 12 * y, low = shown.gp < rb(M.down) - 50, note = $('c-sale-note'), text = '';
+    if (!(shown.left > 0)) text = 'After the selling costs and the bank, there is nothing left to split. Selling this early costs money.';
+    else if (back < 1 && low) text = 'Selling this early costs money. Grandma and Grandpa would get back ' + money(shown.gp) + ' of the ' + big(M.down) +
+      ' they put in, and nothing has built up for Mom, Brother and Sister yet. This account wants time.';
+    else if (back < 1) text = 'Nothing has built up for Mom, Brother and Sister yet. This early, the selling costs are bigger than what has been paid down. This account wants time.';
+    else if (low) text = 'Notice that Grandma and Grandpa would get back ' + money(shown.gp) + ' of the ' + big(M.down) + ' they put in. Selling this early costs money.';
+    else if (paidIn > 0 && back >= paidIn) text = 'At these numbers Mom, Brother and Sister get back more than they paid in. That takes a lot of growth, and growth is the part nobody can promise.';
+    note.hidden = !text; note.textContent = text;
+
+    var who = picked('c-who') || 'mom', name = NAME[who], v = C.back[who];
+    $('c-ch1-t').textContent = 'What ' + name + ' gets back if the house is sold, year by year';
+    draw($('c-ch1'), {
+      series: [{ cls: 'own', v: v }], ref: 'Rent gives back $0', sel: y, selText: money(shown[who]),
+      label: 'Line chart. If the house is sold, ' + name + ' gets back about ' + big(v[0]) + ' after 1 year, ' + money(shown[who]) + ' after ' + yrs(y) +
+        ' and ' + big(v[YEARS - 1]) + ' after 30 years. Rent gives back $0 every year.',
+      tip: function (yy) { return ['After ' + yrs(yy), name + ' gets back ' + big(v[yy - 1]), 'Paid in ' + big(M.pay[who] * 12 * yy), 'Rent gives back $0']; }
+    });
+  }
+
+  // ---------- the drill-down: where each payment goes ----------
+  function partPay(M, A, y, sold, shown, C) {
     var who = picked('c-who') || 'mom', name = NAME[who], sh = M.share[who], pay = M.pay[who];
-    var parts = { prin: A.mPrin * sh, int: A.mInt * sh, ti: M.ti * sh, rep: M.rep * sh };
-    var cost = parts.prin + parts.int + parts.ti + parts.rep, extra = pay - cost, max = Math.max(pay, cost);
-    var short = cost > pay + 1, whole = name + '\u2019s ' + (short ? 'share of the bills' : 'payment');
+    var raw = monthParts(M, C, who, y), cost = raw[0] + raw[1] + raw[2] + raw[3], w = whole(raw), short = cost > pay + 1;
+    var extra = Math.round(pay) - (w[0] + w[1] + w[2] + w[3]), led = $('c-p1-led'), how = $('c-p1-how'), sum = $('c-p1-sum');
     $('c-p1-lead').textContent = !(pay > 0) ? name + ' pays $0 a month at these numbers, so there is nothing to split.'
       : short ? name + ' pays ' + usd(pay) + ' a month, and ' + name + '\u2019s share of the bills is ' + usd(cost) + '. In year ' + y + ', one month of those bills goes here:'
       : name + ' pays ' + usd(pay) + ' a month. In year ' + y + ', one month of it goes here:';
-    each('#c-p1-rows .crow', function (row) {
-      var k = row.getAttribute('data-k'), v = k === 'extra' ? extra : parts[k];
-      if (k === 'extra') { row.hidden = !(extra > 0.5); if (row.hidden) return; }
-      setRow(row, usd(v), v, max, (max > 0 ? pct(v / max) : '0%') + ' of ' + whole +
-        (k === 'extra' ? '. It stays in the house account.' : ', in year ' + y + '.'));
-    });
-    var when = $('c-p1-when'), led = $('c-p1-led'), sum = $('c-p1-sum'), paid = pay * 12 * y, banked = sh * A.cumPrin;
     led.textContent = '';
-    when.hidden = led.hidden = sum.hidden = !(pay > 0);
+    line(led, 'Pays down the loan', money(w[0]), 'fam', 'the savings part');
+    line(led, 'Interest to the bank', money(w[1]), 'bank');
+    line(led, 'Property tax and home insurance', money(w[2]));
+    line(led, 'Repair fund, for when something breaks', money(w[3]));
+    if (extra > 0) line(led, 'Left over, into the house account', money(extra));
+
+    var prin = C.prin.map(function (v) { return v * sh; }), intr = C.int.map(function (v) { return v * sh; }), cross = 0, yy;
+    for (yy = 1; yy <= YEARS && !cross; yy++) if (prin[yy - 1] >= intr[yy - 1]) cross = yy;
+    draw($('c-ch2'), {
+      series: [{ cls: 'oth', v: intr }, { cls: 'own', v: prin }], sel: y,
+      label: 'Line chart. Of ' + name + '\u2019s monthly payment, the part that pays down the loan grows from ' + usd(prin[0]) + ' in year 1 to ' + usd(prin[YEARS - 1]) +
+        ' in year 30. Interest to the bank shrinks from ' + usd(intr[0]) + ' to ' + usd(intr[YEARS - 1]) + '.',
+      tip: function (hy) { var p = whole(monthParts(M, C, who, hy)); return ['Year ' + hy, 'Pays down the loan ' + money(p[0]), 'Interest to the bank ' + money(p[1])]; }
+    });
+    how.textContent = !(M.loan > 0.5) ? 'At these numbers there is no loan, so nothing goes to the bank.'
+      : !(M.i > 0) ? 'At 0% there is no interest, so the whole loan payment is savings.'
+      : cross <= 1 ? 'The savings part is the bigger of the two from the first year.'
+      : 'The savings part starts small, because the bank collects its interest first. It grows every year, and from year ' + cross + ' it is the bigger of the two.';
+
+    sum.hidden = !(pay > 0);
     if (!(pay > 0)) return;
-    when.textContent = 'After ' + yrs(y) + ':';
-    line(led, name + ' has paid in', big(paid));
-    line(led, 'Of that, paid down the loan', big(banked));
-    line(led, 'If it had been rent, what comes back', '$0');
-    sum.textContent = 'The other ' + money(rb(paid) - rb(banked)) + ' paid for ' + yrs(y) + ' of living there, the same as rent would. The ' +
-      big(banked) + ' is the part rent never gives back.';
+    var frac = M.price > 0 ? M.down / M.price : 0, paid = pay * 12 * y, sB = rb(sh * A.cumPrin), sC = rb(sh * (1 - frac) * A.value * M.sell);
+    var sGain = shown[who] - sB + sC, head = 'After ' + yrs(y) + ', ' + money(sB) + ' of the ' + big(paid) + ' ' + name + ' has paid in has gone to the loan. ';
+    sum.textContent = !(sold.rest > 0 && shown[who] > 0) ? head + 'Selling costs would eat all of it for now, which is why the table says $0.'
+      : sGain >= 0 ? head + 'Add ' + name + '\u2019s part of what the house gained (' + money(sGain) + '), take off ' + name + '\u2019s part of the selling costs (' + money(sC) +
+        '), and that is the ' + money(shown[who]) + ' in the table.'
+      : head + 'Take off ' + name + '\u2019s part of what the house lost (' + money(-sGain) + ') and of the selling costs (' + money(sC) + '), and that is the ' +
+        money(shown[who]) + ' in the table.';
   }
 
-  function partTwo(M, A, y, paper) {
-    var g = M.grow * 100, eq = Math.max(0, A.value - A.owed), owedShown = rb(A.owed), eqShown = Math.max(0, rb(A.value) - owedShown);
-    $('c-p2-lead').textContent = 'After ' + yrs(y) + ' the house is worth about ' + big(A.value) +
-      (g > 0 ? ', if it gains ' + tidy(g) + '% a year.' : g < 0 ? ', if it loses ' + tidy(-g) + '% a year.' : ', if its price never moves.');
-    var house = $('c-house'), under = A.owed > A.value, wide = house.clientWidth - 2;
-    var fs = A.value > 0 ? eq / A.value : 0, bs = under ? 1 : A.value > 0 ? A.owed / A.value : 0;
-    [['.fam', fs, money(eqShown), 'The family owns'], ['.bank', bs, money(owedShown), 'The bank is still owed']].forEach(function (t) {
-      var e = house.querySelector(t[0]), of = t[0] === '.bank' && under ? 'more than the house is worth' : pct(t[1]) + ' of what the house is worth';
-      e.hidden = !(t[1] > 0.001);
-      e.style.flexGrow = String(Math.max(t[1], 0.001));
-      // A block prints its share only when the number fits inside it with room to spare.
-      e.textContent = !e.hidden && !under && wide * t[1] >= 52 ? pct(t[1]) : '';
-      e.setAttribute('data-tipb', t[2]);
-      e.setAttribute('data-tip', t[3] + ' this much: ' + of + '.');
-      e.setAttribute('aria-label', t[3] + ' ' + t[2] + ', ' + of);
-    });
-    $('c-fam').textContent = money(eqShown);
-    $('c-bank').textContent = money(owedShown);
-    each('#c-own-rows .crow', function (row) {
-      var k = row.getAttribute('data-k');
-      setRow(row, big(paper[k]), paper[k], eq, (eq > 0 ? pct(paper[k] / eq) : '0%') + ' of the part the family owns.');
-    });
-    var frac = M.price > 0 ? M.down / M.price : 0, text;
-    if (M.rule === 'back') {
-      text = 'Grandma and Grandpa are first in line for the ' + big(M.down) + ' they put in, and no more than that. Everything above it goes to the three who pay each month. It is the safest rule for their savings. They do not share in any growth.';
-    } else if (M.rule === 'share') {
-      text = M.gpPct <= 0 ? 'At 0%, Grandma and Grandpa own none of the house, and their ' + big(M.down) + ' becomes a gift to the rest of the family. The attorney needs to hear that one first.'
-        : M.gpPct >= 1 ? 'At 100%, Mom, Brother and Sister pay every month and own none of the house. That is rent with extra steps.'
-        : 'Grandma and Grandpa own ' + pct(M.gpPct) + ' of whatever the family owns, from day one. On day one that is ' + big(M.down * M.gpPct) +
-          ' of the ' + big(M.down) + ' they put in. The other ' + money(rb(M.down) - rb(M.down * M.gpPct)) +
-          ' becomes everyone else\u2019s that same day, which can count as a gift. The attorney needs to hear that one first.';
-    } else {
-      text = 'Grandma and Grandpa\u2019s ' + big(M.down) + ' bought ' + pct(frac) + ' of the house, so ' + pct(frac) +
-        ' of what it is worth is theirs. The loan bought the other ' + pct(1 - frac) + '. That part belongs to Mom, Brother and Sister, minus what the bank is still owed. Both parts go up and down with the price of the house.';
-    }
-    $('c-rule-note').textContent = text;
-    $('c-gp-box').hidden = M.rule !== 'share';
-    $('c-gp-out').textContent = pct(M.gpPct);
+  // ---------- part 2: someone moves out ----------
+  function setRow(row, label, figure, tipText) {
+    row.querySelector('.cl span').textContent = label;
+    row.querySelector('.cl b').textContent = figure;
+    row.setAttribute('data-tipb', figure);
+    row.setAttribute('data-tip', tipText);
   }
 
-  function partThree(M, A, y, paper, sold) {
-    var what = picked('c-what') || 'sold', host = $('c-p3'), rate = tidy(M.i * 1200);
-    host.textContent = '';
-    if (what === 'sold') {
-      var price = rb(A.value), cost = rb(A.value * M.sell), owed = rb(A.owed), left = price - cost - owed;
-      p(host, 'If the house is sold after ' + yrs(y) + ':', 'chead');
-      var ul = el('ul', 'cledger');
-      line(ul, 'Sale price, about', money(price));
-      line(ul, 'Selling costs (' + tidy(M.sell * 100) + '%)', money(-cost));
-      line(ul, 'Paid back to the bank', money(-owed));
-      line(ul, 'Left to split', money(Math.max(0, left)), 'tot');
-      host.appendChild(ul);
-      if (!(left > 0)) { p(host, 'After the selling costs and the bank, there is nothing left to split. Selling this early costs money.', 'csum'); return; }
-      var wrap = el('div', 'scroll'), table = el('table', 'cback'), head = el('thead'), hr = el('tr'), body = el('tbody');
-      ['Who', 'Paid in', 'Gets back'].forEach(function (t) { var th = el('th', '', t); th.scope = 'col'; hr.appendChild(th); });
-      head.appendChild(hr); table.appendChild(head);
-      ['gp', 'mom', 'bro', 'sis'].forEach(function (k) {
-        var tr = el('tr'), th = el('th', '', NAME[k]); th.scope = 'row'; tr.appendChild(th);
-        tr.appendChild(el('td', '', big(k === 'gp' ? M.down : M.pay[k] * 12 * y)));
-        tr.appendChild(el('td', '', big(sold[k])));
-        body.appendChild(tr);
-      });
-      table.appendChild(body); wrap.appendChild(table); host.appendChild(wrap);
-      p(host, 'A renter gets back $0 in that last column.', 'aside');
-      var back = sold.mom + sold.bro + sold.sis, paidIn = M.payIn * 12 * y;
-      if (sold.gp < M.down - 50) p(host, 'Notice that Grandma and Grandpa would get back ' + big(sold.gp) + ' of the ' + big(M.down) + ' they put in.', 'csum');
-      if (back < 1) p(host, 'Mom, Brother and Sister would get back $0. This early, the selling costs are bigger than what the house has gained plus what has been paid down.', 'csum');
-      else if (back >= paidIn) p(host, 'At these numbers Mom, Brother and Sister get back more than they paid in. That takes a lot of growth, and growth is the part nobody can promise.');
-      else p(host, 'Mom, Brother and Sister get back less than they paid in. That is normal. Part of every payment is the cost of living there, the same as rent. The difference is that some of it comes back.');
-      return;
-    }
-    var stake = paper[what], add = stake * M.f, name = NAME[what];
-    p(host, name + '\u2019s share is about ' + big(stake) + '.', 'chead');
-    if (what === 'gp') {
-      if (!(stake > 0.5)) { p(host, 'Under this rule there is no share to buy out.'); return; }
-      p(host, 'They put in ' + big(M.down) + '. To keep the house, the rest of the family buys out that share. If they borrow the money (30 years at ' + rate +
-        '%), it adds about ' + usd(add) + ' a month. The monthly bill goes from ' + usd(M.need) + ' to about ' + usd(M.need + add) + '.');
-      if (add > 0.2 * M.need) note(host, 'warn', 'This is the big one.', 'A jump like that could force a sale. Decide now what would happen instead: pay them out over several years, sell and split, or something the attorney suggests. Question 11 below is about exactly this.');
-    } else {
-      var paid = M.pay[what] * 12 * y, stay = PAYERS.filter(function (k) { return k !== what; });
-      var before = M.payIn - M.pay[what], after = M.need + add;
-      p(host, name + ' has paid in ' + big(paid) + ' over ' + yrs(y) + ', and would leave with about ' + big(stake) + '. A renter leaves with $0.');
-      p(host, (stake > 0.5 ? 'To keep the house, the others buy out that share. If they borrow the money (30 years at ' + rate + '%), it adds about ' + usd(add) + ' a month. '
-        : 'There is no share to buy out yet under this rule. ') +
-        name + '\u2019s ' + usd(M.pay[what]) + ' a month stops too. So ' + list(stay.map(function (k) { return NAME[k]; })) +
-        ' would cover about ' + usd(after) + ' a month between them, up from ' + usd(before) + ' today.');
-      if (after > 1.25 * before) note(host, 'warn', 'That is a big jump.', 'Decide now what would happen: someone new takes over the payment, the share is paid out over several years, or the house is sold. Question 9 below is about exactly this.');
-      p(host, 'Taking a name off the loan usually means a new loan. That one is for the loan officer.', 'aside');
-    }
-    p(host, 'I priced the share at what the house is worth on paper. Some families take off what a sale would have cost. Your call. Write it down.', 'aside');
+  function partOut(M, A, y, paper, shown) {
+    var who = picked('c-out') || 'mom', name = NAME[who], gp = who === 'gp', over = Math.round(clamp(picked('c-over'), 1, 30));
+    var stake = Math.max(0, rb(paper[who])), B = buyout(M, who, stake, over), stay = list(PAYERS.filter(function (k) { return k !== who; }).map(function (k) { return NAME[k]; }));
+    var per = Math.round(B.perMonth), house = Math.round(B.house), before = Math.round(B.before), after = house + per, max = Math.max(after, before, 1);
+    var part = gp ? 'their part' : name + '\u2019s part';
+    $('c-out-lead').textContent = 'After ' + yrs(y) + ', ' + name + (gp ? ' leave with about' : ' leaves with about');
+    $('c-out-amt').textContent = money(stake);
+
+    var base = gp ? rb(M.down) : rb(M.share[who] * A.cumPrin), gain = stake - base, why;
+    if (!(stake > 0)) why = 'Nothing has built up to pay out yet at these numbers.';
+    else if (gp) why = 'That is the ' + money(base) + ' they put in, ' + (gain >= 0 ? 'plus ' + money(gain) + ' of what the house gained.' : 'minus ' + money(-gain) + ' of what the house lost.');
+    else why = 'That is ' + money(base) + ' paid down on the loan, ' + (gain >= 0 ? 'plus ' + money(gain) + ' of what the house gained.' : 'minus ' + money(-gain) + ' of what the house lost.') +
+      ' A renter leaves with $0.';
+    $('c-out-why').textContent = why;
+
+    var rows = $('c-out-rows'), now = rows.querySelector('[data-k="now"]'), aft = rows.querySelector('[data-k="after"]'), segs = aft.querySelectorAll('.ctrack i');
+    setRow(now, stay + ' pay now', money(before), 'What ' + stay + ' pay between them each month today.');
+    setRow(aft, 'After ' + name + (gp ? ' move out' : ' moves out'), money(after),
+      per > 0 ? money(house) + ' for the house, plus ' + money(per) + ' to pay out ' + part + '.' : 'The house costs the same ' + money(house) + ' a month.');
+    now.querySelector('.ctrack i').style.width = (before / max * 100) + '%';
+    segs[0].style.width = per > 0 ? 'calc(' + (house / max * 100) + '% - 2px)' : (house / max * 100) + '%';
+    segs[1].style.width = (per / max * 100) + '%';
+    segs[1].hidden = !(per > 0);
+    segs[0].className = per > 0 ? '' : 'end';
+    segs[1].className = 'buy end';
+    $('c-out-house').textContent = money(house);
+    $('c-out-buyrow').hidden = !(per > 0);
+    $('c-out-buyl').textContent = (gp ? 'Their' : name + '\u2019s') + ' payout, for ' + yrs(over);
+    $('c-out-buy').textContent = money(per);
+
+    var buys = per > 0 ? 'The extra ' + money(per) + ' buys ' + part + ' of the house, and stops after ' + yrs(over) + '.' : 'There is no part to buy out yet.';
+    $('c-out-sum').textContent = gp ? 'Grandma and Grandpa pay nothing each month, so the house bill stays the same. ' + buys
+      : M.pay[who] > 0 ? name + '\u2019s ' + usd(M.pay[who]) + ' a month stops, so ' + stay + ' cover the whole house bill. ' + buys
+      : name + ' pays $0 a month at these numbers, so the house bill does not change. ' + buys;
+
+    var warn = $('c-out-warn'), strong = '', text = '';
+    if (gp && per > 0.2 * house) { strong = 'This is the big one.'; text = 'It could force a sale, so plan for it now. A longer payout helps. See question 11 below.'; }
+    else if (!gp && after > 1.25 * before) { strong = 'That is a big jump.'; text = 'A longer payout softens it. So does someone new moving in and taking over the payment. See question 9 below.'; }
+    warn.hidden = !strong; warn.textContent = '';
+    if (strong) { warn.appendChild(el('b', '', strong + ' ')); warn.appendChild(d.createTextNode(text)); }
+
+    $('c-out-alt').textContent = 'The other way is to sell the house and split it, as in part 1. ' + name + ' would get about ' +
+      (shown[who] < stake ? money(shown[who]) + ' instead of ' + money(stake) + ', because selling costs come out first, and everybody has to move.' : 'the same, and everybody has to move.') +
+      ' I would keep that as the emergency exit.';
   }
 
   function render() {
-    var S = { rule: picked('c-rule'), gpPct: num('c-gp'), rate: num('c-rate'), price: num('c-price'), down: num('c-down'), grow: num('c-grow'), sell: num('c-sell'),
-      mom: num('c-mom'), bro: num('c-bro'), sis: num('c-sis') };
-    var M = model(S), y = Math.round(clamp(num('c-years'), 1, 30)), A = at(M, y);
-    var paper = split(M, A.value, A.owed), sold = split(M, A.value * (1 - M.sell), A.owed);
-    $('c-years-out').textContent = yrs(y);
-    $('c-years').setAttribute('aria-valuetext', yrs(y));
+    var S = { rate: num('c-rate'), price: num('c-price'), down: num('c-down'), grow: num('c-grow'), sell: num('c-sell'), mom: num('c-mom'), bro: num('c-bro'), sis: num('c-sis') };
+    var M = model(S), y = year, A = at(M, y), C = curve(M);
+    var paper = split(M, A.value, A.owed), sold = split(M, A.value * (1 - M.sell), A.owed), shown = saleShown(M, A, sold);
+    ['c-years', 'c-years2'].forEach(function (id) {
+      $(id).value = y; $(id).setAttribute('aria-valuetext', yrs(y)); $(id + '-out').textContent = yrs(y);
+    });
     each('.cjump button', function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-year') === y)); });
     $('c-used').textContent = 'The numbers used: Mom ' + usd(M.pay.mom) + ', Brother ' + usd(M.pay.bro) + ' and Sister ' + usd(M.pay.sis) + ' a month. A ' + usd(M.price) +
       ' house, with ' + usd(M.down) + ' from Grandma and Grandpa. A 30-year loan at ' + tidy(M.i * 1200) + '%. The house gains ' + tidy(M.grow * 100) +
@@ -233,38 +359,56 @@
     short.hidden = !(gap < -1);
     short.textContent = short.hidden ? '' : 'Heads up: at these numbers the three payments add up to ' + usd(M.payIn) + ' a month, and the house costs ' +
       usd(M.need) + '. That is ' + usd(-gap) + ' short every month.';
-    partOne(M, A, y); partTwo(M, A, y, paper); partThree(M, A, y, paper, sold);
+    partSale(M, A, y, sold, shown, C); partPay(M, A, y, sold, shown, C); partOut(M, A, y, paper, shown);
   }
 
-  box.addEventListener('input', render);
+  box.addEventListener('input', function (e) {
+    var id = e.target && e.target.id;
+    if (id === 'c-years' || id === 'c-years2') year = Math.round(clamp(e.target.value, 1, YEARS));
+    render();
+  });
   box.addEventListener('change', function (e) { if (e.target && DOLLARS[e.target.id]) show(e.target.id, num(e.target.id)); render(); });
   each('.cjump button', function (b) {
-    b.addEventListener('click', function () { $('c-years').value = b.getAttribute('data-year'); render(); });
+    b.addEventListener('click', function () { year = +b.getAttribute('data-year'); render(); });
   });
   $('c-reset').addEventListener('click', function () {
     Object.keys(DEF).forEach(function (id) { show(id, DEF[id]); });
-    render();
+    year = 5; render();
   });
+  $('c-drill').addEventListener('toggle', render);   // its chart can only be drawn once it has a width
   root.addEventListener('resize', render);
 
-  // The pop-up over a bar: the figure first, then what it is. Everything in it is also on the page.
-  var tip = el('div', 'ctip'); tip.hidden = true; box.appendChild(tip);
-  function hideTip() { tip.hidden = true; }
+  // The two "i" notes under the table: they open on hover, on a tap or click, and from the keyboard.
+  var infos = box.querySelector('.cinfos'), notes = [];
+  function setNote(st, open) { st.n.hidden = !open; st.b.setAttribute('aria-expanded', String(open)); }
+  function closeNotes() { notes.forEach(function (st) { st.pinned = false; setNote(st, false); }); }
+  function pinned() { return notes.some(function (st) { return st.pinned; }); }
+  each('.cinfos button', function (b) {
+    var st = { b: b, n: $(b.getAttribute('aria-controls')), pinned: false };
+    notes.push(st);
+    b.addEventListener('click', function () { var open = !st.pinned; closeNotes(); st.pinned = open; setNote(st, open); });
+    b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !pinned()) { closeNotes(); setNote(st, true); } });
+  });
+  infos.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !pinned()) closeNotes(); });
+
+  // The pop-up over a bar: the figure first, then what it is.
   function showTip(t) {
     if (!t.getAttribute('data-tip')) { hideTip(); return; }
-    tip.textContent = ''; tip.appendChild(el('b', '', t.getAttribute('data-tipb'))); tip.appendChild(d.createTextNode(t.getAttribute('data-tip')));
-    tip.hidden = false;
-    var r = t.getBoundingClientRect(), br = box.getBoundingClientRect();
-    tip.style.left = Math.max(8, Math.min(r.left - br.left, br.width - tip.offsetWidth - 8)) + 'px';
-    tip.style.top = Math.max(0, r.top - br.top - tip.offsetHeight - 6) + 'px';
+    var r = t.getBoundingClientRect();
+    tipAt([t.getAttribute('data-tipb'), t.getAttribute('data-tip')], r.left, r.top, 0);
   }
   function tipTarget(e) { return e.target && e.target.closest ? e.target.closest('[data-tip]') : null; }
-  box.addEventListener('pointerover', function (e) { var t = tipTarget(e); if (t) showTip(t); else if (e.pointerType === 'mouse') hideTip(); });
+  function inChart(e) { return !!(e.target && e.target.closest && e.target.closest('.cchart')); }
+  box.addEventListener('pointerover', function (e) { var t = tipTarget(e); if (t) showTip(t); else if (e.pointerType === 'mouse' && !inChart(e)) hideTip(); });
   box.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideTip(); });
   box.addEventListener('focusin', function (e) { var t = tipTarget(e); if (t) showTip(t); else hideTip(); });
   box.addEventListener('focusout', hideTip);
-  d.addEventListener('click', function (e) { var t = box.contains(e.target) ? tipTarget(e) : null; if (t) showTip(t); else hideTip(); });
-  d.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideTip(); });
+  d.addEventListener('click', function (e) {
+    var t = box.contains(e.target) ? tipTarget(e) : null;
+    if (t) showTip(t); else hideTip();
+    if (!infos.contains(e.target)) closeNotes();
+  });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape') { hideTip(); closeNotes(); } });
 
   render();
 })(typeof window !== 'undefined' ? window : this);

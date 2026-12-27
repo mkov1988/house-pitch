@@ -33,21 +33,15 @@ Then take your answers to the attorney, who turns them into a real signed agreem
 </nav>
 <h2 id="calc">What comes back</h2>
 <p>Rent buys you one month, and then it is gone. A payment on this house buys you the same month, plus a small
-piece of the house. Think of it as a savings account you can live in. A slow one.</p>
-<p>This calculator shows how big that piece is, who owns which piece, and what happens when somebody moves out.
-It starts with the slideshow's numbers. Change anything you like. I save nothing you type.</p>
+piece of the house. Think of it as a savings account you can live in.</p>
+<p>There are two ways to cash it out. The house is sold, and everyone gets their part. Or you move out, and the
+ones staying buy your part. Both are below. They start with the slideshow's numbers. Change anything you like.
+I save nothing you type.</p>
 
-<div class="calc" id="calcbox">
-<noscript><p><b>This calculator needs JavaScript, and yours is turned off.</b> The short version, at the slideshow's
-numbers: in the first year about $88 a month of Mom's $1,400 pays down the loan, and that part grows every year.</p></noscript>
-
-<div class="cyears">
-  <div class="cyl"><label for="c-years">Years after you move in</label><output id="c-years-out" for="c-years">5 years</output></div>
-  <input type="range" id="c-years" min="1" max="30" step="1" value="5">
-</div>
-<div class="cjump" role="group" aria-label="Jump to a year">
-  <span>Jump to</span><button type="button" data-year="1" aria-label="1 year">1</button><button type="button" data-year="5" aria-label="5 years">5</button><button type="button" data-year="10" aria-label="10 years">10</button><button type="button" data-year="20" aria-label="20 years">20</button><button type="button" data-year="30" aria-label="30 years">30</button>
-</div>
+<div id="calcbox">
+<noscript><p class="warn"><b>This calculator needs JavaScript, and yours is turned off.</b> The short version, at the
+slideshow's numbers: if the house is sold after 10 years, Mom gets back about $42,100 of the $168,000 paid in.
+Rent gives back $0.</p></noscript>
 
 <details class="cnums">
 <summary>Change the numbers<span>Who pays what, the interest rate, the price</span></summary>
@@ -75,80 +69,116 @@ price a year, and a repair fund of 1% a year.</p>
 <p class="aside cused" id="c-used"></p>
 <div class="warn" id="c-short" hidden></div>
 
-<h3>1. Where one payment goes</h3>
-<fieldset class="who-i"><legend>Whose payment?</legend><div>
+<section class="calc" aria-labelledby="c-h1">
+<h3 id="c-h1">1. If the house is sold</h3>
+<div class="cyears">
+  <div class="cyl"><label for="c-years">Sold after</label><output id="c-years-out" for="c-years">5 years</output></div>
+  <input type="range" id="c-years" min="1" max="30" step="1" value="5">
+</div>
+<div class="cjump" role="group" aria-label="Jump to a year">
+  <span>Jump to</span><button type="button" data-year="1" aria-label="1 year">1</button><button type="button" data-year="5" aria-label="5 years">5</button><button type="button" data-year="10" aria-label="10 years">10</button><button type="button" data-year="20" aria-label="20 years">20</button><button type="button" data-year="30" aria-label="30 years">30</button>
+</div>
+<p id="c-sale"></p>
+<div class="scroll"><table class="cback">
+<thead><tr><th scope="col">Who</th><th scope="col">Paid in</th><th scope="col">Gets back</th></tr></thead>
+<tbody>
+<tr id="c-row-gp"><th scope="row">Grandma and Grandpa</th><td></td><td></td></tr>
+<tr id="c-row-mom"><th scope="row">Mom</th><td></td><td></td></tr>
+<tr id="c-row-bro"><th scope="row">Brother</th><td></td><td></td></tr>
+<tr id="c-row-sis"><th scope="row">Sister</th><td></td><td></td></tr>
+</tbody>
+</table></div>
+<p class="aside">Someone paying rent pays in the same and gets back $0.</p>
+<div class="cinfos">
+  <button type="button" aria-expanded="false" aria-controls="c-why"><i aria-hidden="true">i</i>Why not all of it?</button>
+  <button type="button" aria-expanded="false" aria-controls="c-how"><i aria-hidden="true">i</i>How is it split?</button>
+  <div class="cnote" id="c-why" hidden>
+    <p>Most of every payment pays for living there: interest to the bank, property tax, insurance and repairs.
+    Rent pays for living somewhere too, and gives back $0.</p>
+    <p>What comes back here is the part that paid down the loan, plus your part of what the house gained, minus
+    the cost of selling.</p>
+  </div>
+  <div class="cnote" id="c-how" hidden>
+    <p id="c-how-1"></p>
+    <p>That is one fair way to do it, not the only one. The family picks the real rule in
+    <a href="#own">question 2 below</a>, with the attorney.</p>
+  </div>
+</div>
+<p class="csum" id="c-sale-note" hidden></p>
+
+<p class="chead">See it grow</p>
+<fieldset class="who-i"><legend>Whose money?</legend><div>
   <label><input type="radio" name="c-who" value="mom" checked> Mom</label>
   <label><input type="radio" name="c-who" value="bro"> Brother</label>
   <label><input type="radio" name="c-who" value="sis"> Sister</label>
 </div></fieldset>
+<p class="ctitle" id="c-ch1-t"></p>
+<div class="cchart" id="c-ch1"></div>
+<p class="aside">Tap any year on the chart to jump to it.</p>
+
+<details class="cdrill" id="c-drill">
+<summary>Where each payment goes<span>Most of it is the cost of living there. See the savings part grow.</span></summary>
 <p id="c-p1-lead"></p>
-<div class="cbars" id="c-p1-rows">
-  <div class="crow own" data-k="prin" tabindex="0"><div class="cl"><span>Pays down the loan <em>the savings part</em></span><b></b></div><div class="ctrack"><i></i></div></div>
-  <div class="crow" data-k="int" tabindex="0"><div class="cl"><span>Interest to the bank</span><b></b></div><div class="ctrack"><i></i></div></div>
-  <div class="crow" data-k="ti" tabindex="0"><div class="cl"><span>Property tax and home insurance</span><b></b></div><div class="ctrack"><i></i></div></div>
-  <div class="crow" data-k="rep" tabindex="0"><div class="cl"><span>Repair fund, for when something breaks</span><b></b></div><div class="ctrack"><i></i></div></div>
-  <div class="crow" data-k="extra" tabindex="0" hidden><div class="cl"><span>Left over, into the house account</span><b></b></div><div class="ctrack"><i></i></div></div>
-</div>
-<p class="aside">The savings part starts small, because the bank collects its interest first. It grows every year.
-Slide the years and watch the top bar.</p>
-<p class="chead" id="c-p1-when"></p>
 <ul class="cledger" id="c-p1-led"></ul>
-<p class="csum" id="c-p1-sum"></p>
-<p class="aside">That is only the pay-down. If the house gains value, the share grows too. Part 2 has the whole picture.</p>
-
-<h3>2. Who owns what</h3>
-<p>Whose savings is it? That depends on the rule the family picks. Here are three to try.
-There are no wrong answers, only unwritten ones.</p>
-<fieldset class="crules"><legend>Pick a rule</legend>
-  <label><input type="radio" name="c-rule" value="bought" checked><b>You own the part you bought</b>
-    <span>Grandma and Grandpa's money buys one part of the house. The loan buys the rest, for the three who pay it off.</span></label>
-  <label><input type="radio" name="c-rule" value="back"><b>Grandma and Grandpa get their money back first</b>
-    <span>They are owed what they put in, and no more. The rest goes to the three who pay each month.</span></label>
-  <label><input type="radio" name="c-rule" value="share"><b>Grandma and Grandpa own a set share</b>
-    <span>Half, say, of whatever the family owns. The three who pay each month split the rest.</span></label>
-</fieldset>
-<div class="cgp" id="c-gp-box" hidden>
-  <div class="cyl"><label for="c-gp">Grandma and Grandpa's share</label><output id="c-gp-out" for="c-gp">50%</output></div>
-  <input type="range" id="c-gp" min="0" max="100" step="5" value="50">
-</div>
-<p id="c-p2-lead"></p>
-<div class="chouse" id="c-house"><span class="fam" role="img" tabindex="0"></span><span class="bank" role="img" tabindex="0"></span></div>
-<ul class="cleg">
-  <li><i class="sw fam"></i><span>The family owns</span> <b id="c-fam"></b></li>
-  <li><i class="sw bank"></i><span>The bank is still owed</span> <b id="c-bank"></b></li>
+<p class="ctitle" id="c-ch2-t">The top two, every year of the loan</p>
+<ul class="ckey">
+  <li><i class="sw fam"></i>Pays down the loan</li>
+  <li><i class="sw bank"></i>Interest to the bank</li>
 </ul>
-<p class="chead">Under this rule, the family's part belongs to:</p>
-<div class="cbars" id="c-own-rows">
-  <div class="crow own" data-k="gp" tabindex="0"><div class="cl"><span>Grandma and Grandpa</span><b></b></div><div class="ctrack"><i></i></div></div>
-  <div class="crow own" data-k="mom" tabindex="0"><div class="cl"><span>Mom</span><b></b></div><div class="ctrack"><i></i></div></div>
-  <div class="crow own" data-k="bro" tabindex="0"><div class="cl"><span>Brother</span><b></b></div><div class="ctrack"><i></i></div></div>
-  <div class="crow own" data-k="sis" tabindex="0"><div class="cl"><span>Sister</span><b></b></div><div class="ctrack"><i></i></div></div>
-</div>
-<p class="csum" id="c-rule-note"></p>
-<p class="aside">I split Mom's, Brother's and Sister's part by what each one pays a month. You could split it evenly
-instead. Either way, write it down.</p>
+<div class="cchart" id="c-ch2"></div>
+<p class="aside" id="c-p1-how"></p>
+<p class="csum" id="c-p1-sum"></p>
+</details>
+</section>
 
-<h3>3. When someone moves out, or the house is sold</h3>
-<fieldset class="who-i"><legend>What happens?</legend><div>
-  <label><input type="radio" name="c-what" value="sold" checked> The house is sold</label>
-  <label><input type="radio" name="c-what" value="gp"> Grandma and Grandpa move out</label>
-  <label><input type="radio" name="c-what" value="mom"> Mom moves out</label>
-  <label><input type="radio" name="c-what" value="bro"> Brother moves out</label>
-  <label><input type="radio" name="c-what" value="sis"> Sister moves out</label>
+<section class="calc" aria-labelledby="c-h2">
+<h3 id="c-h2">2. If someone moves out</h3>
+<p>Nobody has to wait for a sale. When someone moves out, the ones staying buy that person's part of the house.
+It can be paid out over a few years.</p>
+<fieldset class="who-i"><legend>Who moves out?</legend><div>
+  <label><input type="radio" name="c-out" value="mom" checked> Mom</label>
+  <label><input type="radio" name="c-out" value="bro"> Brother</label>
+  <label><input type="radio" name="c-out" value="sis"> Sister</label>
+  <label><input type="radio" name="c-out" value="gp"> Grandma and Grandpa</label>
 </div></fieldset>
-<div id="c-p3"></div>
+<div class="cslide">
+  <div class="cyl"><label for="c-years2">After</label><output id="c-years2-out" for="c-years2">5 years</output></div>
+  <input type="range" id="c-years2" min="1" max="30" step="1" value="5">
+</div>
+<fieldset class="who-i"><legend>Paid out over</legend><div>
+  <label><input type="radio" name="c-over" value="1"> 1 year</label>
+  <label><input type="radio" name="c-over" value="5" checked> 5 years</label>
+  <label><input type="radio" name="c-over" value="10"> 10 years</label>
+</div></fieldset>
+
+<p class="cbig"><span id="c-out-lead"></span><b id="c-out-amt"></b></p>
+<p id="c-out-why"></p>
+
+<p class="chead">What the ones staying pay each month</p>
+<div class="cbars" id="c-out-rows">
+  <div class="crow" data-k="now" tabindex="0"><div class="cl"><span></span><b></b></div><div class="ctrack"><i></i></div></div>
+  <div class="crow" data-k="after" tabindex="0"><div class="cl"><span></span><b></b></div><div class="ctrack two"><i></i><i class="buy"></i></div></div>
+</div>
+<ul class="cleg">
+  <li><i class="sw bank"></i><span>The house bill</span> <b id="c-out-house"></b></li>
+  <li id="c-out-buyrow"><i class="sw fam"></i><span id="c-out-buyl"></span> <b id="c-out-buy"></b></li>
+</ul>
+<p id="c-out-sum"></p>
+<div class="warn" id="c-out-warn" hidden></div>
+<p class="aside" id="c-out-alt"></p>
+</section>
 
 <div class="tip"><b>Fine print from the robot.</b> These are estimates from a robot with a calculator. Nobody can
 promise what a house will be worth, and I left out income tax. The loan officer and the attorney have the real
-numbers, and theirs win. The attorney also has to bless whichever rule you pick, because it changes taxes and
-Medicaid. Then write the rule into the agreement: questions 2, 9, 11 and 13 below.</div>
+numbers, and theirs win. Taking a name off the loan usually means a new loan, so ask the loan officer about that
+one early. Then write what you decide into the agreement: questions 2, 9, 11 and 13 below.</div>
 </div>
 
 <h2 id="own">Who owns it</h2>
 <ol class="ask">
   <li>Whose names go on the deed, the paper that says who owns the house?<span></span></li>
   <li>How is ownership split: equal shares, or by what each person puts in?
-  <i>Part 2 of <a href="#calc">the calculator above</a> tries three ways.</i><span></span></li>
+  <i><a href="#calc">The calculator above</a> uses one way: each person owns the part their money paid for.</i><span></span></li>
   <li>Is Grandma and Grandpa's money buying them a share of the house, or is it a gift, or a loan to the rest of you?
   <i>The attorney must answer this one. It changes taxes and Medicaid.</i><span></span></li>
   <li>Who is on the loan?<span></span></li>
@@ -167,13 +197,13 @@ Medicaid. Then write the rule into the agreement: questions 2, 9, 11 and 13 belo
 <h2 id="life">When life changes</h2>
 <ol class="ask" start="9">
   <li>If someone wants to move out: how much warning do they give? Do they keep paying? Can the others buy their share,
-  and how is the price set? <i>Part 3 of <a href="#calc">the calculator above</a> shows what a buyout costs.</i><span></span></li>
+  and how is the price set? <i>Part 2 of <a href="#calc">the calculator above</a> shows what a buyout costs.</i><span></span></li>
   <li>If a partner or spouse moves in: do they pay? Do they ever get a share?<span></span></li>
   <li>If Grandma or Grandpa needs to move into care, or dies: what happens to their share?
-  <i>Part 3 of <a href="#calc">the calculator above</a> shows why this one needs a plan.</i><span></span></li>
+  <i>Part 2 of <a href="#calc">the calculator above</a> shows why this one needs a plan.</i><span></span></li>
   <li>If anyone else dies: where does their share go?<span></span></li>
   <li>When would you all sell the house, and how is the money divided if you do?
-  <i>Part 3 of <a href="#calc">the calculator above</a> shows a sale, year by year.</i><span></span></li>
+  <i>Part 1 of <a href="#calc">the calculator above</a> shows a sale, year by year.</i><span></span></li>
   <li>How do you settle a disagreement: a vote, a tie-breaker, somebody outside the family?<span></span></li>
 </ol>
 

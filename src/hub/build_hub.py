@@ -556,7 +556,7 @@ JS = r"""(function () {
 """
 
 SW = r"""// Keeps a copy of the pages on the phone so they still open without a signal.
-const C = 'house-v4';
+const C = 'house-v5';
 const FIRST = %s;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FIRST))); });
 self.addEventListener('activate', e => e.waitUntil(
